@@ -1,0 +1,25 @@
+{
+  "model_family": "qwen35-Cuckoo-cpu",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "modality": "text-only",
+  "format": "SPH4CPU",
+  "format_version": 4,
+  "model": {
+    "name": "qwen35-Cuckoo-cpu-mini",
+    "file": "qwen35-Cuckoo-cpu-mini.sph",
+    "quantization": "q4_lut16_g64 (body & tied embeddings) + q8_0_g64 (attention/linear-attn output projections) + embedded native MTP draft head",
+    "size_gib": 2.334,
+    "tensors": 373,
+    "has_mtp": true,
+    "recommended_use": "CPU-only Windows 11 / macOS / Linux embedding for C11 / Win32 / DirectX 12, JSON tool dispatch, and reasoning"
+  },
+  "runtime_defaults": {
+    "threads": 4,
+    "max_context": 8192,
+    "low_priority": "optional (--low-priority / cuckoo_set_low_priority(eng, 1) for zero-jitter 60 FPS game loops)",
+    "kv_cache": "Q8_0 (8 full-attention layers only, ~17 KB/token)",
+    "recurrent_state": "FP32 (24 linear-attention layers, fixed ~53 MB, bit-exact MTP rollback)",
+    "no_think_sampling": { "enable_thinking": false, "temperature": 0.7, "top_p": 0.80, "top_k": 20, "presence_penalty": 0.6 },
+    "think_sampling":    { "enable_thinking": true,  "temperature": 0.6, "top_p": 0.95, "top_k": 20, "presence_penalty": 1.0, "max_think_tokens": 0 }
+  }
+}

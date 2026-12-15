@@ -1,0 +1,38 @@
+{
+  "boundary_4100_m1": {
+    "prompt_tokens": 4100,
+    "rem_mod_256": 4,
+    "gen_tokens": 6,
+    "prefill_s": 22.58,
+    "prefill_tok_s": 181.6,
+    "decode_tok_s": 38.47,
+    "output": "847291"
+  },
+  "boundary_4100_m2": {
+    "prompt_tokens": 4100,
+    "rem_mod_256": 4,
+    "gen_tokens": 6,
+    "prefill_s": 24.29,
+    "prefill_tok_s": 168.8,
+    "decode_tok_s": 64.56,
+    "output": "847291"
+  },
+  "decode64_8k_m0": {
+    "prompt_tokens": 8186,
+    "rem_mod_256": 250,
+    "gen_tokens": 64,
+    "prefill_s": 62.79,
+    "prefill_tok_s": 130.4,
+    "decode_tok_s": 24.93,
+    "output": "The exact vault master code for Project Orion is **847291**.\n\nThe surrounding C++ code implements a doubly-orthogonal projection vector (`u_seam`) constructed via Gram-Schmidt to ensure orthogonality against critical control tokens (like `<eot>` and `<think>`) and"
+  },
+  "decode64_8k_m2": {
+    "prompt_tokens": 8186,
+    "rem_mod_256": 250,
+    "gen_tokens": 64,
+    "prefill_s": 46.02,
+    "prefill_tok_s": 177.9,
+    "decode_tok_s": 49.61,
+    "output": "The exact vault master code for Project Orion is **847291**.\n\nThe surrounding C++ code implements a Gram-Schmidt orthogonalization process to generate a normalized vector `u` that is strictly orthogonal to a set of basis vectors, while verifying that the resulting vector maintains high orthogonality ("
+  }
+}

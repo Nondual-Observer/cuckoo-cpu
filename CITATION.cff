@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Cuckoo CPU (qwen35-Cuckoo-cpu), its CAT(0) 1-Pole Q8 engine, or benchmark results, please cite this release."
+type: software
+title: "Cuckoo CPU (Qwen/Qwen3.5-4B): Standalone Zero-Dependency C++17/C11 CPU Inference Engine with Sublinear CAT(0) 1-Pole Q8 Long-Context Attention"
+authors:
+  - family-names: "Zhuk"
+    given-names: "Igor M."
+    orcid: "https://orcid.org/0009-0003-1670-8388"
+version: "1.0.0"
+date-released: "2026-12-13"
+repository-code: "https://github.com/Nondual-Observer/cuckoo-cpu"
+url: "https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU"
+# Released under Cuckoo Non-Commercial Research License v1.0 ("No patent license is granted for commercial use.")
+# Patent Pending: RU Appl. Nos. 2026137954, 2026137952 (2026-12-04), 2026138012, 2026138010, 2026138007 (2026-12-06), 2026138397 (2026-12-08).
+license-url: "https://github.com/Nondual-Observer/cuckoo-cpu/blob/main/LICENSE"
+keywords:
+  - "Cuckoo CPU"
+  - "Qwen3.5-4B"
+  - "CPU inference"
+  - "CAT(0) hyperbolic indexing"
+  - "long-context attention"
+  - "SIMD AVX2 NEON"
+  - "MTP speculative decoding"
+  - "GatedDeltaNet"
+  - "Distinction Observable Theory"
+references:
+  - type: book
+    title: "Distinction Observable Theory (DOT), Volumes I-II"
+    authors:
+      - family-names: "Zhuk"
+        given-names: "Igor M."
+        orcid: "https://orcid.org/0009-0003-1670-8388"
+    doi: "10.5281/zenodo.23481643"
+  - type: software
+    title: "Cuckoo v1 (Qwen/Qwen3.5-9B): A 4.45 GB Data-Free 4-Bit Reasoning Model with Norm-Preserving Anti-Loop Weight Editing"
+    authors:
+      - family-names: "Zhuk"
+        given-names: "Igor M."
+        orcid: "https://orcid.org/0009-0003-1670-8388"
+    doi: "10.5281/zenodo.24706353"

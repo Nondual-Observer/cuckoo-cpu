@@ -1,0 +1,92 @@
+{
+  "host_ncpu": 2,
+  "cpu_info_head": "CPU(s):                                  2\nOn-line CPU(s) list:                     0,1\nModel name:                              Intel(R) Xeon(R) CPU @ 2.00GHz\nThread(s) per core:                      2\nCore(s) per socket:                      1\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_",
+  "unit_tests_werror_pass": true,
+  "c11_abi_werror_pass": true,
+  "mtp_bit_exact_x86": true,
+  "cuckoo_sph_disk_gb_dec": 2.506,
+  "cuckoo_sph_disk_gib": 2.334,
+  "cuckoo_nothink_mtp_off": {
+    "prompt_tokens": 51,
+    "gen_tokens": 128,
+    "mtp_accepted": 0,
+    "mtp_drafted": 0,
+    "prefill_tok_s": 4.01,
+    "decode_tok_s": 3.03,
+    "peak_rss_gib": 2.557,
+    "peak_rss_gb_dec": 2.745,
+    "wall_s": 56.07
+  },
+  "cuckoo_nothink_mtp_on": {
+    "prompt_tokens": 51,
+    "gen_tokens": 128,
+    "mtp_accepted": 47,
+    "mtp_drafted": 71,
+    "prefill_tok_s": 6.92,
+    "decode_tok_s": 3.26,
+    "peak_rss_gib": 2.691,
+    "peak_rss_gb_dec": 2.889,
+    "wall_s": 47.83
+  },
+  "cuckoo_mtp_speedup_x": 1.08,
+  "cuckoo_think_mtp_on": {
+    "prompt_tokens": 37,
+    "gen_tokens": 192,
+    "mtp_accepted": 129,
+    "mtp_drafted": 185,
+    "prefill_tok_s": 7.78,
+    "decode_tok_s": 3.48,
+    "peak_rss_gib": 2.686,
+    "peak_rss_gb_dec": 2.884,
+    "wall_s": 60.75
+  },
+  "cuckoo_longctx_niah": [
+    {
+      "label": "1K",
+      "prompt_tokens": 1021,
+      "gen_tokens": 6,
+      "mtp_accepted": 4,
+      "mtp_drafted": 6,
+      "prefill_tok_s": 5.47,
+      "decode_tok_s": 3.48,
+      "peak_rss_gib": 2.689,
+      "peak_rss_gb_dec": 2.888,
+      "wall_s": 189.06,
+      "niah_pass": true
+    },
+    {
+      "label": "4K",
+      "prompt_tokens": 4092,
+      "gen_tokens": 6,
+      "mtp_accepted": 4,
+      "mtp_drafted": 6,
+      "prefill_tok_s": 5.37,
+      "decode_tok_s": 3.74,
+      "peak_rss_gib": 2.774,
+      "peak_rss_gb_dec": 2.978,
+      "wall_s": 764.43,
+      "niah_pass": true
+    }
+  ],
+  "cuckoo_greedy_c11_output": "Here is a clean, efficient implementation of a lock-free Single-Producer Single-Consumer (SPSC) ring buffer in C11.\n\n### Design Overview\n*   **Data Structure**: A circular buffer using a single `volatile` atomic pointer to the head and a separate atomic counter for the tail. This avoids the need for a complex `compare-and-swap` (CAS) loop on the data pointer itself, which can be expensive on some architectures.\n*   **Alignment**: The buffer is aligned to 64 bytes to ensure that 64-byte messages are stored contiguously without padding issues.\n*  ",
+  "pytorch_16bit_cpu": {
+    "disk_weights_gb_dec": 9.32,
+    "disk_weights_gib": 8.68,
+    "prompt_tokens": 51,
+    "gen_tokens": 32,
+    "prefill_tok_s": 1.49,
+    "decode_tok_s": 0.86,
+    "peak_rss_gib": 9.769,
+    "peak_rss_gb_dec": 10.489
+  },
+  "llamacpp_q4km_cpu": {
+    "engine": "llama.cpp b13171 (Linux x86_64 AVX2, -ngl 0, 2 threads, 0% GPU)",
+    "disk_bytes": 3013027808,
+    "disk_weights_gb_dec": 3.013,
+    "disk_weights_gib": 2.806,
+    "prefill_tok_s": 7.22,
+    "decode_tok_s": 2.86,
+    "peak_rss_gib": 4.148,
+    "peak_rss_gb_dec": 4.454
+  }
+}

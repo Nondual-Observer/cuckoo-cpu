@@ -1,0 +1,11 @@
+{
+  "n_chunks": 56,
+  "total_eval_tokens": 14312,
+  "ref_16bit_ppl": 3.0316,
+  "cuckoo_sph_ppl": 3.0504,
+  "delta_ppl": 0.0189,
+  "kld_mean": 0.037391,
+  "top1_token_agree_pct": 95.228,
+  "bifurcation_p_think_ratio_median": 0.8181,
+  "bifurcation_n": 16
+}

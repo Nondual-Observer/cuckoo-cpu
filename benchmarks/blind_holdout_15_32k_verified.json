@@ -1,0 +1,47 @@
+{
+  "n_holdout": 15,
+  "meth369_classes": {
+    "PRODUCTIVE_LIMIT": 3,
+    "CLEAN_DONE": 8,
+    "CLASS_A_PRE_THINK_LOOP": 4
+  },
+  "multi_closethink_count": 0,
+  "closed_think_count": 11,
+  "mean_gen_tokens": 13935.5,
+  "pipe_nn04_audit": {
+    "verdict": "VALID",
+    "domain": "llm_reasoning",
+    "benchmark": null,
+    "total": 15,
+    "expected_n": 15,
+    "completeness_pct": 100.0,
+    "reported_context_cache": 32768,
+    "required_context_cache": 32768,
+    "reported_gen_ceiling": 32768,
+    "required_gen_ceiling": 32768,
+    "healthy_cutoffs": 2,
+    "healthy_cutoff_pct": 13.33,
+    "max_healthy_cutoff_pct": 15.0,
+    "loop_cutoffs": 2,
+    "loops_total": 5,
+    "loop_pct": 33.33,
+    "empty_count": 0,
+    "empty_pct": 0.0,
+    "avg_5gram_rep_pct": 17.6,
+    "sample_healthy_cutoff_ids": [
+      "aime_2025/15",
+      "aime_2025/20"
+    ],
+    "sample_loop_ids": [
+      "aime_2025/13",
+      "TRC_ALGO_JS_19",
+      "IFB_122",
+      "IFB_256",
+      "IFB_80"
+    ],
+    "failures": [],
+    "warnings": [
+      "HIGH_LOOP_RATE: 5/15 (33.33%) degenerate repetition loops"
+    ]
+  }
+}

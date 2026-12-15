@@ -1,0 +1,13 @@
+build/
+*.sph
+*.exe
+*.dll
+*.lib
+*.dylib
+*.so
+*.a
+*.o
+.DS_Store
+._*
+**/._*
+configs/tokenizer.json

@@ -1,0 +1,56 @@
+name: Build and Test qwen35-Cuckoo-cpu
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64-avx2
+            artifact: cuckoo-windows-x64-avx2
+          - os: macos-latest
+            name: macos-arm64-neon
+            artifact: cuckoo-macos-arm64-neon
+          - os: ubuntu-latest
+            name: linux-x64-avx2
+            artifact: cuckoo-linux-x64-avx2
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCUCKOO_ENABLE_AVX2=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run Unit Tests (SIMD + mmap + C11 ABI)
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke Test Windows Native Binaries
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          Get-Item build\Release\cuckoo.exe, build\Release\cuckoo.dll, build\Release\cuckoo_core.lib, build\Release\win32_c_embed_demo.exe | Format-Table Name, Length
+          .\build\Release\cuckoo.exe --help
+
+      - name: Upload Release Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            build/Release/cuckoo.exe
+            build/Release/cuckoo.dll
+            build/Release/cuckoo_core.lib
+            build/Release/win32_c_embed_demo.exe
+            build/cuckoo
+            build/win32_c_embed_demo
+            include/cuckoo_api.h

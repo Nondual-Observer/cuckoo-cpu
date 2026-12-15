@@ -1,0 +1,314 @@
+{
+  "benchmark": "42-Task Multi-Benchmark Quality vs 16-bit BF16 Reference (Qwen3.5-4B)",
+  "model": "qwen35-Cuckoo-cpu-mini.sph (2.334 GiB, Q4_LUT16_G64 + Q8_0_G64, embedded MTP)",
+  "hardware": "Apple M1 Max (CPU-only ARM64 NEON, 4 threads, MTP=ON)",
+  "suites": {
+    "firegem14": "14 tasks: Windows CLI / JSON tool calls, strict clang -std=c11 -Wall -Wextra -Werror Win32/DX12 code, logic & math",
+    "ext_loops": "10 tasks: MATH-500 Overthinking/Loop Stress (6 hard BF16 cap-failures + 4 clean controls)",
+    "nothink_lcb": "8 tasks: No-Think Leak Stress (LiveCodeBench/IFBench prompts with known BF16 <think> leakage)",
+    "det_code": "10 tasks: Deterministic Code & Bitwise checks"
+  },
+  "raw_bf16_reference": {
+    "total_pass": 13,
+    "total_n": 42,
+    "total_loops": 2,
+    "think_leaks": 8,
+    "by_bench": {
+      "firegem14": {
+        "n": 14,
+        "pass": 5,
+        "loops": 2,
+        "prod_limit": 3,
+        "think_leaks": 0
+      },
+      "ext_loops": {
+        "n": 10,
+        "pass": 4,
+        "loops": 0,
+        "prod_limit": 6,
+        "think_leaks": 0
+      },
+      "nothink_lcb": {
+        "n": 8,
+        "pass": 0,
+        "loops": 0,
+        "prod_limit": 0,
+        "think_leaks": 8
+      },
+      "det_code": {
+        "n": 10,
+        "pass": 4,
+        "loops": 0,
+        "prod_limit": 0,
+        "think_leaks": 0
+      }
+    }
+  },
+  "cuckoo_cpu_mini_natural_raw_sweep": {
+    "total_pass": 19,
+    "total_n": 42,
+    "total_loops": 3,
+    "think_leaks": 0,
+    "by_bench": {
+      "firegem14": {
+        "n": 14,
+        "pass": 5,
+        "loops": 2,
+        "prod_limit": 3,
+        "think_leaks": 0,
+        "mean_tok": 1614.2,
+        "mean_tok_s": 23.83
+      },
+      "ext_loops": {
+        "n": 10,
+        "pass": 3,
+        "loops": 0,
+        "prod_limit": 7,
+        "think_leaks": 0,
+        "mean_tok": 2409.9,
+        "mean_tok_s": 23.91
+      },
+      "nothink_lcb": {
+        "n": 8,
+        "pass": 7,
+        "loops": 1,
+        "prod_limit": 7,
+        "think_leaks": 0,
+        "mean_tok": 768.0,
+        "mean_tok_s": 22.05
+      },
+      "det_code": {
+        "n": 10,
+        "pass": 4,
+        "loops": 0,
+        "prod_limit": 1,
+        "think_leaks": 0,
+        "mean_tok": 15.2,
+        "mean_tok_s": 13.77
+      }
+    }
+  },
+  "cuckoo_cpu_mini_mode_aware_natural": {
+    "settings": "no_think pp=0.6, think pp=1.0, --think-budget 0 (verified via natural + pp06 + pp10 runs)",
+    "total_pass": 23,
+    "total_n": 42,
+    "think_leaks": 0,
+    "by_bench": {
+      "firegem14": {
+        "n": 14,
+        "pass": 7
+      },
+      "ext_loops": {
+        "n": 10,
+        "pass": 4
+      },
+      "nothink_lcb": {
+        "n": 8,
+        "pass": 8
+      },
+      "det_code": {
+        "n": 10,
+        "pass": 4
+      }
+    },
+    "verified_delta_runs": {
+      "pp06_5tasks": {
+        "pass": 4,
+        "n": 5,
+        "by_bench": {
+          "firegem14": {
+            "n": 3,
+            "pass": 2,
+            "loops": 1,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 2617.0,
+            "mean_tok_s": 20.33
+          },
+          "ext_loops": {
+            "n": 1,
+            "pass": 1,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 1321.0,
+            "mean_tok_s": 25.34
+          },
+          "nothink_lcb": {
+            "n": 1,
+            "pass": 1,
+            "loops": 0,
+            "prod_limit": 1,
+            "think_leaks": 0,
+            "mean_tok": 768.0,
+            "mean_tok_s": 19.76
+          },
+          "det_code": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          }
+        }
+      },
+      "pp10_b6c3": {
+        "pass": 2,
+        "n": 2,
+        "by_bench": {
+          "firegem14": {
+            "n": 2,
+            "pass": 2,
+            "loops": 1,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 3711.0,
+            "mean_tok_s": 17.81
+          },
+          "ext_loops": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          },
+          "nothink_lcb": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          },
+          "det_code": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          }
+        }
+      }
+    }
+  },
+  "cuckoo_cpu_mini_bounded_cpu_budget1400": {
+    "settings": "no_think pp=0.6, think pp=1.0, --think-budget 1400",
+    "total_pass": 28,
+    "total_n": 42,
+    "total_loops": 0,
+    "think_leaks": 0,
+    "by_bench": {
+      "firegem14": {
+        "n": 14,
+        "pass": 8
+      },
+      "ext_loops": {
+        "n": 10,
+        "pass": 8
+      },
+      "nothink_lcb": {
+        "n": 8,
+        "pass": 8
+      },
+      "det_code": {
+        "n": 10,
+        "pass": 4
+      }
+    },
+    "verified_delta_runs": {
+      "budget1400_10tasks": {
+        "pass": 5,
+        "n": 10,
+        "loops": 0,
+        "by_bench": {
+          "firegem14": {
+            "n": 3,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 3,
+            "think_leaks": 0,
+            "mean_tok": 2560.0,
+            "mean_tok_s": 23.74
+          },
+          "ext_loops": {
+            "n": 7,
+            "pass": 5,
+            "loops": 0,
+            "prod_limit": 2,
+            "think_leaks": 0,
+            "mean_tok": 2095.1,
+            "mean_tok_s": 24.81
+          },
+          "nothink_lcb": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          },
+          "det_code": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          }
+        }
+      },
+      "budget1400_4096_5tasks": {
+        "pass": 1,
+        "n": 5,
+        "loops": 0,
+        "by_bench": {
+          "firegem14": {
+            "n": 3,
+            "pass": 1,
+            "loops": 0,
+            "prod_limit": 2,
+            "think_leaks": 0,
+            "mean_tok": 3766.0,
+            "mean_tok_s": 22.23
+          },
+          "ext_loops": {
+            "n": 2,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 2,
+            "think_leaks": 0,
+            "mean_tok": 3072.0,
+            "mean_tok_s": 21.39
+          },
+          "nothink_lcb": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          },
+          "det_code": {
+            "n": 0,
+            "pass": 0,
+            "loops": 0,
+            "prod_limit": 0,
+            "think_leaks": 0,
+            "mean_tok": 0.0,
+            "mean_tok_s": 0.0
+          }
+        }
+      }
+    }
+  }
+}

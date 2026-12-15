@@ -1,0 +1,57 @@
+Cuckoo Non-Commercial Research License v1.0
+Copyright (c) 2026 Igor M. Zhuk (Nondual-Observer, ORCID: 0009-0003-1670-8388). All rights reserved.
+
+1. Definitions
+"Licensor" means Igor M. Zhuk (Nondual-Observer), the copyright and patent rights holder.
+"Work" means the Cuckoo CPU (qwen35-Cuckoo-cpu) inference engine, source code, header files,
+binary container specification (SPH4CPU / .sph), quantization and weight-space methods,
+CAT(0) hyperbolic block-indexing KV-cache and prefill algorithms, compiled binaries,
+benchmarks, documentation, and associated compressed/modified model weights (including
+qwen35-Cuckoo-cpu-mini.sph and any derivatives thereof).
+"Commercial Use" means any use of the Work, directly or indirectly, intended for or directed
+toward commercial advantage or monetary compensation, including without limitation:
+(a) distributing or embedding the Work in commercial or monetized video games, applications,
+SDKs, or hardware; (b) offering hosted inference, SaaS, API, or cloud services using the Work;
+or (c) internal business or corporate production deployment.
+
+2. Grant of Non-Commercial Research License
+Subject to the terms and conditions of this License, Licensor hereby grants You a revocable,
+non-exclusive, non-transferable, royalty-free copyright license to use, copy, and evaluate
+the Work solely for personal, academic, educational, and non-commercial research purposes,
+provided that all copies or substantial portions of the Work retain this License and all
+copyright and patent notices.
+
+3. Prohibition of Commercial Use
+Commercial Use of the Work (or any derivative work thereof) is strictly prohibited without
+a separate prior written commercial license agreement with Licensor.
+
+4. Patent Reservation - No Commercial Patent Grant
+No patent license is granted for commercial use.
+All patent rights, pending or future patent applications (including without limitation
+RU Appl. Nos. 2026137954 (filed 2026-12-04), 2026137952 (filed 2026-12-04),
+2026138012 (filed 2026-12-06), 2026138010 (filed 2026-12-06),
+2026138007 (filed 2026-12-06), and 2026138397 (filed 2026-12-08)), and inventions embodied in or practiced by the Work
+(including its runtime algorithms, two-contour geometric hybrid KV and linear-attention
+de-resonance, CAT(0) hyperbolic KV-cache indexing, spherical quantization
+and weight-space representations, SIMD kernels, and binary container formats) are expressly
+reserved by Licensor. Nothing in this License shall be construed as granting, by implication,
+estoppel, exhaustion, or otherwise, any license or right under any patent of Licensor for any
+Commercial Use, or to make, have made, use, sell, offer for sale, host, or import the Work
+commercially. Any limited permission to practice patent claims necessary to run the Work
+applies strictly to non-commercial research evaluation under Section 2 and terminates
+immediately upon any breach of this License or any patent assertion against Licensor.
+
+5. Upstream Model Attribution (Apache License 2.0, Section 4 Notice)
+Model weights distributed for use with this Work are derived from the base model
+Qwen/Qwen3.5-4B (Copyright Alibaba Cloud), originally licensed under the Apache License,
+Version 2.0 (https://huggingface.co/Qwen/Qwen3.5-4B). Pursuant to Section 4 of the Apache
+License, Version 2.0, Licensor's modifications, custom container format, inference engine,
+and derivative compressed weights as a whole are licensed solely under the terms of this
+Cuckoo Non-Commercial Research License v1.0, and NOT under the Apache License, Version 2.0.
+
+6. Disclaimer of Warranty and Limitation of Liability
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+AND NON-INFRINGEMENT. IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT
+OF, OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE WORK.

@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-06",
+  "hardware": "Apple M1 Max (CPU-only ARM64 NEON, 8 threads, 0 GPU)",
+  "model": "qwen35-Cuckoo-cpu-mini.sph (Qwen3.5-4B, 2.334 GiB)",
+  "upgrades": [
+    "Head-Major KVLayerQ8 ([kv_head][pos]) with trimmed NoPE-192 k_q (-25% k_q RAM, 0 dead padding)",
+    "CAT(0) Hyperbolic 1-Pole m_H quantized to Q8_0 (204 B/blk = 11.3x smaller than FP32 3-pole)",
+    "4-head shared GQA INT8 SIMD pole scorer kv_dot_q8_192_4heads (AVX2 + NEON + scalar, 45x less pole BW)",
+    "q_pool4 prefill chunk pooling (top_b=16) + tail_guard=64 + parallel append_kv_batch",
+    "Default fast_prefill_mode=1 (bit-exact dense <= 1.4K, CAT(0) O(1) > 1.5K; --fast-prefill 0 strict dense)"
+  ],
+  "ctest": "1/1 PASS (0.31s, 0 compiler warnings)",
+  "short_context_1k_parity": "100% bit-exact identical (fp=0 vs fp=1)",
+  "before": {
+    "4k_fp0_default": {
+      "Tp": 4059,
+      "pre_tps": 162.7,
+      "dec_tps": 38.89,
+      "two_hop": true
+    },
+    "4k_fp1": {
+      "Tp": 4059,
+      "pre_tps": 167.5,
+      "dec_tps": 45.04,
+      "two_hop": true
+    },
+    "8k_fp0_default": {
+      "Tp": 8156,
+      "pre_tps": 130.8,
+      "dec_tps": 25.73,
+      "two_hop": true
+    },
+    "8k_fp1": {
+      "Tp": 8156,
+      "pre_tps": 173.0,
+      "dec_tps": 46.72,
+      "two_hop": true
+    },
+    "8k_fp2": {
+      "Tp": 8156,
+      "pre_tps": 170.0,
+      "dec_tps": 41.24,
+      "two_hop": true
+    },
+    "16k_fp1": {
+      "Tp": 16347,
+      "pre_tps": 161.2,
+      "dec_tps": 42.38,
+      "rss_gib": 3.07,
+      "two_hop": true
+    },
+    "32k_fp1": {
+      "Tp": 32728,
+      "pre_tps": 158.3,
+      "dec_tps": 24.83,
+      "rss_gib": 3.46,
+      "two_hop": false
+    }
+  },
+  "after": {
+    "1k_fp0": {
+      "Tp": 998,
+      "pre_tps": 185.9,
+      "dec_tps": 52.39,
+      "rss_gib": 2.87,
+      "two_hop": true
+    },
+    "1k_fp1_default": {
+      "Tp": 998,
+      "pre_tps": 180.8,
+      "dec_tps": 49.08,
+      "rss_gib": 2.87,
+      "two_hop": true
+    },
+    "4k_fp1_default": {
+      "Tp": 4059,
+      "pre_tps": 140.0,
+      "dec_tps": 33.1,
+      "rss_gib": 2.86,
+      "two_hop": true
+    },
+    "8k_fp1_default": {
+      "Tp": 8156,
+      "pre_tps": 148.1,
+      "dec_tps": 49.5,
+      "rss_gib": 2.88,
+      "two_hop": true
+    },
+    "8k_fp2": {
+      "Tp": 8156,
+      "pre_tps": 176.0,
+      "dec_tps": 52.72,
+      "rss_gib": 2.89,
+      "two_hop": true
+    },
+    "16k_fp1_default": {
+      "Tp": 16347,
+      "pre_tps": 167.2,
+      "dec_tps": 54.44,
+      "rss_gib": 3.01,
+      "two_hop": true
+    },
+    "32k_fp1_default": {
+      "Tp": 32729,
+      "pre_tps": 161.0,
+      "dec_tps": 48.76,
+      "rss_gib": 3.33,
+      "two_hop": true
+    },
+    "32k_fp2": {
+      "Tp": 32729,
+      "pre_tps": 177.4,
+      "dec_tps": 54.17,
+      "rss_gib": 3.35,
+      "two_hop": true
+    },
+    "4k_fp1_default_t6_stride_fix": {
+      "Tp": 4059,
+      "pre_tps": 137.3,
+      "dec_tps": 47.95,
+      "two_hop": true
+    }
+  }
+}
