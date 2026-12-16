@@ -8,6 +8,7 @@
  *   5) JSON parser + escape round-trip
  */
 #include <chrono>
+#include <clocale>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -250,7 +251,20 @@ static int test_q4_and_q3_simd() {
 
     // 5. Pass #2 unit tests: byte-exact SIMD Q8 quantizers, 4-head GQA KV, F16 4-row, and M=5..17 single-pass!
     {
-        std::vector<float> Xq_test(17 * C);
+        // Verify unsigned LUT16 table accuracy and zero-overflow bound [0..128]
+        for (int i = 0; i < 16; ++i) {
+            if (qt.lut16_u8[i] > 128) {
+                std::fprintf(stderr, "FAIL lut16_u8[%d]=%u > 128\n", i, unsigned(qt.lut16_u8[i]));
+                return 1;
+            }
+            float rec = (float(int(qt.lut16_u8[i]) - qt.lut16_u8_off) * qt.lut16_u8_scale_corr) / 127.0f;
+            if (std::fabs(rec - qt.lut16[i]) > 0.006f) {
+                std::fprintf(stderr, "FAIL lut16_u8[%d] recon=%f vs %f\n", i, rec, qt.lut16[i]);
+                return 1;
+            }
+        }
+
+        std::vector<float> Xq_test(32 * C);
         for (size_t i = 0; i < Xq_test.size(); ++i) Xq_test[i] = dist(rng) * 3.5f;
         std::fill(Xq_test.begin(), Xq_test.begin() + 64, 0.0f); // test zero-block edge case!
         Xq_test[64] = -100.0f; Xq_test[65] = 100.0f;            // test saturation [-127, 127]!
@@ -264,6 +278,7 @@ static int test_q4_and_q3_simd() {
             float amax = 0.0f;
             for (int i = 0; i < 64; ++i) amax = std::max(amax, std::fabs(xb[i]));
             float inv = (amax > 1e-8f) ? (127.0f / amax) : 0.0f;
+            int32_t sum_check = 0;
             for (int k = 0; k < 32; ++k) {
                 int ve = std::max(-127, std::min(127, int(std::lrintf(xb[2 * k]     * inv))));
                 int vo = std::max(-127, std::min(127, int(std::lrintf(xb[2 * k + 1] * inv))));
@@ -271,7 +286,17 @@ static int test_q4_and_q3_simd() {
                     std::fprintf(stderr, "FAIL quantize_act_q8_eo block %d k=%d\n", b, k);
                     return 1;
                 }
+                sum_check += int32_t(q_eo[size_t(b)].even[k]) + int32_t(q_eo[size_t(b)].odd[k]);
             }
+#if defined(CUCKOO_SIMD_AVX2)
+            if (q_eo[size_t(b)].sum_x != sum_check) {
+                std::fprintf(stderr, "FAIL quantize_act_q8_eo sum_x block %d: got=%d exp=%d\n",
+                             b, q_eo[size_t(b)].sum_x, sum_check);
+                return 1;
+            }
+#else
+            (void)sum_check;
+#endif
             for (int i = 0; i < 64; ++i) {
                 int vl = std::max(-127, std::min(127, int(std::lrintf(xb[i] * inv))));
                 if (std::abs(int(q_lin[size_t(b)].q[i]) - vl) > 1) {
@@ -318,14 +343,22 @@ static int test_q4_and_q3_simd() {
         for (size_t i = 0; i < buf_f16.size(); ++i) buf_f16[i] = f32_to_fp16(dist(rng) * 0.2f);
         TensorView W_f16 { "w_f16", TensorDType::F16, R, C, false, reinterpret_cast<const uint8_t *>(buf_f16.data()), buf_f16.size() * 2 };
 
-        for (int M_big : { 5, 17 }) {
+        for (int M_big : { 2, 3, 4, 5, 6, 7, 8, 13, 17, 32 }) {
+#if defined(__APPLE__) && defined(CUCKOO_USE_ACCELERATE)
+            const float tol = (M_big < 16) ? 0.0f : 1e-4f;
+#else
+            const float tol = 0.0f; // 0-ULP bit-for-bit equality across M=1..32 on AVX2 & Scalar!
+#endif
+            auto eq_m = [&](float a, float b) -> bool {
+                return (tol == 0.0f) ? (a == b) : near_eq(a, b, tol);
+            };
             std::vector<float> Y_m(size_t(M_big) * R), Y_seq(size_t(M_big) * R), tmp_m(size_t(M_big) * R);
             // Q4 linear_forward
             linear_forward(W4_in, Xq_test.data(), Y_m.data(), M_big, qt, p4);
             for (int m = 0; m < M_big; ++m) linear_forward(W4_in, Xq_test.data() + size_t(m) * C, Y_seq.data() + size_t(m) * R, 1, qt, p1);
             for (int i = 0; i < M_big * R; ++i) {
-                if (!near_eq(Y_m[size_t(i)], Y_seq[size_t(i)], 1e-4f)) {
-                    std::fprintf(stderr, "FAIL Q4 M=%d vs M=1 at %d: %f vs %f\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)]);
+                if (!eq_m(Y_m[size_t(i)], Y_seq[size_t(i)])) {
+                    std::fprintf(stderr, "FAIL Q4 M=%d vs M=1 at %d: %.9g vs %.9g (diff=%.3e)\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)], std::fabs(Y_m[size_t(i)] - Y_seq[size_t(i)]));
                     return 1;
                 }
             }
@@ -333,8 +366,8 @@ static int test_q4_and_q3_simd() {
             linear_forward(W8_in, Xq_test.data(), Y_m.data(), M_big, qt, p4);
             for (int m = 0; m < M_big; ++m) linear_forward(W8_in, Xq_test.data() + size_t(m) * C, Y_seq.data() + size_t(m) * R, 1, qt, p1);
             for (int i = 0; i < M_big * R; ++i) {
-                if (!near_eq(Y_m[size_t(i)], Y_seq[size_t(i)], 1e-4f)) {
-                    std::fprintf(stderr, "FAIL Q8 M=%d vs M=1 at %d: %f vs %f\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)]);
+                if (!eq_m(Y_m[size_t(i)], Y_seq[size_t(i)])) {
+                    std::fprintf(stderr, "FAIL Q8 M=%d vs M=1 at %d: %.9g vs %.9g (diff=%.3e)\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)], std::fabs(Y_m[size_t(i)] - Y_seq[size_t(i)]));
                     return 1;
                 }
             }
@@ -342,17 +375,17 @@ static int test_q4_and_q3_simd() {
             linear_forward(W_f16, Xq_test.data(), Y_m.data(), M_big, qt, p4);
             for (int m = 0; m < M_big; ++m) linear_forward(W_f16, Xq_test.data() + size_t(m) * C, Y_seq.data() + size_t(m) * R, 1, qt, p1);
             for (int i = 0; i < M_big * R; ++i) {
-                if (!near_eq(Y_m[size_t(i)], Y_seq[size_t(i)], 1e-4f)) {
-                    std::fprintf(stderr, "FAIL F16 M=%d vs M=1 at %d: %f vs %f\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)]);
+                if (Y_m[size_t(i)] != Y_seq[size_t(i)]) {
+                    std::fprintf(stderr, "FAIL F16 M=%d vs M=1 at %d: %.9g vs %.9g\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)]);
                     return 1;
                 }
             }
-            // SwiGLU M=5 / M=17
+            // SwiGLU M=2..32
             linear_swiglu_forward(W4_in, W4_in, Xq_test.data(), Y_m.data(), tmp_m.data(), M_big, qt, p4);
             for (int m = 0; m < M_big; ++m) linear_swiglu_forward(W4_in, W4_in, Xq_test.data() + size_t(m) * C, Y_seq.data() + size_t(m) * R, tmp_m.data(), 1, qt, p1);
             for (int i = 0; i < M_big * R; ++i) {
-                if (!near_eq(Y_m[size_t(i)], Y_seq[size_t(i)], 1e-4f)) {
-                    std::fprintf(stderr, "FAIL SwiGLU M=%d vs M=1 at %d: %f vs %f\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)]);
+                if (!eq_m(Y_m[size_t(i)], Y_seq[size_t(i)])) {
+                    std::fprintf(stderr, "FAIL SwiGLU M=%d vs M=1 at %d: %.9g vs %.9g (diff=%.3e)\n", M_big, i, Y_m[size_t(i)], Y_seq[size_t(i)], std::fabs(Y_m[size_t(i)] - Y_seq[size_t(i)]));
                     return 1;
                 }
             }
@@ -1330,6 +1363,30 @@ int main() {
     if (test_sph_mmap_roundtrip() != 0) return 1;
     if (test_security_and_edge_cases() != 0) return 1;
     if (test_fwht64_observer_and_mtp_parity() != 0) return 1;
+    // Verify JSON float parser is 100% immune to comma-decimal LC_NUMERIC locales (ru_RU/de_DE/fr_FR)!
+    {
+        const char *comma_locales[] = { "de_DE.UTF-8", "ru_RU.UTF-8", "fr_FR.UTF-8", "de_DE", "ru_RU" };
+        bool tested_comma = false;
+        for (const char *loc : comma_locales) {
+            if (std::setlocale(LC_NUMERIC, loc) != nullptr) {
+                JVal jv;
+                const char *js = "{\"a\":-0.04814,\"b\":0.76462,\"c\":1e-6}";
+                if (!parse_json(js, std::strlen(js), jv) ||
+                    std::fabs(jv.at("a").num - (-0.04814)) > 1e-12 ||
+                    std::fabs(jv.at("b").num - 0.76462) > 1e-12 ||
+                    std::fabs(jv.at("c").num - 1e-6) > 1e-15) {
+                    std::setlocale(LC_NUMERIC, "C");
+                    std::fprintf(stderr, "FAIL locale-independent JSON float parse under %s\n", loc);
+                    return 1;
+                }
+                std::setlocale(LC_NUMERIC, "C");
+                tested_comma = true;
+                break;
+            }
+        }
+        std::printf("[PASS] Locale-independent JSON float parser verified (%s)\n",
+                    tested_comma ? "comma LC_NUMERIC tested" : "C locale fallback");
+    }
     CuckooGenParams p0 = cuckoo_default_params(0);
     CuckooGenParams p1 = cuckoo_default_params(1);
     if (p0.enable_thinking != 0 || p1.enable_thinking != 1) return 1;

@@ -6,11 +6,11 @@
 
 > **Author:** Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388)) · **Base model:** [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) (Apache-2.0)  
 > **Weights:** [Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU) (`qwen35-Cuckoo-cpu-mini.sph` + `tokenizer.json`)  
-> **Theory (DOT):** [Part I: 2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643)  
+> **Theory (DOT):** [Part I: 2612.00140v1](https://hexagonmath.org/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643)  
 > **License:** Cuckoo Non-Commercial Research License v1.0 ([LICENSE](LICENSE)). **No patent license is granted for commercial use.**  
 > **Patent Pending (FIPS, RU):** No. 2026137954, No. 2026137952, No. 2026138012, No. 2026138010, No. 2026138007, No. 2026138397.
 
-Cuckoo pairs a standalone C++17 and pure-C11 CPU inference engine (Windows 11, Linux, and macOS on x86_64 and ARM64) with a native Swift Package for Apple Metal GPUs on iPhone, iPad (iOS 17+), and Mac (macOS 14+). Both engines read the same 2.51 GB weight container `qwen35-Cuckoo-cpu-mini.sph`, which is 507 MB smaller than a standard 3.01 GB 4-bit GGUF file while keeping the native Multi-Token Prediction draft module inside the same file. Full architectural details, benchmarks, and limitations are documented in the [release article](article/ARTICLE_EN.md).
+Cuckoo pairs a standalone C++17 and pure-C11 CPU inference engine (Windows 11, Linux, and macOS on x86_64 and ARM64) with a native Swift Package for Apple Metal GPUs on iPhone, iPad (iOS 17+), and Mac (macOS 14+). Both engines read the same 2.51 GB weight container `qwen35-Cuckoo-cpu-mini.sph`, which is 235 – 507 MB smaller than standard 2.74 – 3.01 GB 4-bit GGUF files while keeping the native Multi-Token Prediction draft module inside the same file. Full architectural details, benchmarks, and limitations are documented in the [release article](article/ARTICLE_EN.md).
 
 ![Model Specifications: Qwen3.5-4B Cuckoo](cards/01_specs_en.png)
 
@@ -20,13 +20,13 @@ Cuckoo pairs a standalone C++17 and pure-C11 CPU inference engine (Windows 11, L
 
 ### Runtime Memory Without GPU
 
-On pure CPU at an 8,192-token context, Cuckoo cuts peak host RAM by 3.6x on Intel Xeon (2.9 GB vs. 10.5 GB) and by 4.0x on 8-core ARM64 (3.0 GB vs. 12.1 GB). Even at a full 32,768-token window, peak host RAM stays at 3.6 GB, fitting inside standard 8 GB and 16 GB laptops without swapping.
+On pure CPU at an 8,192-token context, Cuckoo cuts peak host RAM by 3.3x on 4-core Intel Xeon (2.9 GB vs. 9.4 GB) and by 4.0x on 8-core ARM64 (3.0 GB vs. 12.1 GB). Even at a full 32,768-token window, peak host RAM stays at 3.6 GB, fitting inside standard 8 GB and 16 GB laptops without swapping.
 
 ![Pure-CPU Runtime Memory](cards/02_memory_cpu_en.png)
 
 ### Pure-CPU Speed on x86_64 and ARM64
 
-On a single-core, 2-thread Intel Xeon AVX2 host without GPU, Cuckoo accelerates code decoding 3.8x over 16-bit (3.3 vs. 0.9 tok/s; 3.5 tok/s on math) and prompt processing 4.6x (6.9 vs. 1.5 tok/s), edging out standard 4-bit GGUF on decode (3.3 vs. 2.9 tok/s) with 1.5 GB less RAM.
+On a 4-core Intel Xeon 2.2 GHz AVX2 host without GPU, Cuckoo accelerates code decoding 4.5x over PyTorch's fastest native Intel MKL FP32 path (10.9 vs. 2.4 tok/s) and reaches 11.9 tok/s on math, outperforming standard 4-bit GGUF by 26% at 4 cores (10.9 vs. 8.7 tok/s) and by 1.6x at 8 threads while saving 1.7 GB of RAM.
 
 ![Pure-CPU Speed on Intel Xeon x86_64 AVX2](cards/03_speed_cpu_x86_en.png)
 

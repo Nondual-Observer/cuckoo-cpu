@@ -1,0 +1,15 @@
+NOTICE
+======
+
+This repository contains software (`qwen35-Cuckoo-cpu` / `Cuckoo4BMetal`) and documentation
+for running derivative 4-bit compressed weights (`qwen35-Cuckoo-cpu-mini.sph`) derived from
+`Qwen/Qwen3.5-4B` (Copyright Alibaba Cloud / Qwen Team), originally distributed under the
+Apache License, Version 2.0 (https://huggingface.co/Qwen/Qwen3.5-4B).
+
+- Verbatim upstream Apache License, Version 2.0 text: `THIRD_PARTY_LICENSES/APACHE-2.0-UPSTREAM.txt`.
+- Unmodified upstream components remain subject to their original Apache License, Version 2.0;
+  nothing in `LICENSE` revokes or limits the Apache-2.0 grants applicable to the unmodified upstream Work.
+- Licensor's original code, modifications, custom binary `.sph` container format, compression methods,
+  CPU/Metal inference engines, and the derivative work as a whole are governed by the
+  Cuckoo Non-Commercial Research License v1.0 (`LICENSE`).
+  No patent license under Licensor's patents or patent applications is granted for commercial use.

@@ -5,7 +5,7 @@
 **Document:** Main release article for Cuckoo (2.51 GB 4-bit build of Qwen3.5-4B with standalone C++17/C11 CPU and native Apple Metal GPU engines, feed-forward outlier rotation, two-contour hybrid loop control, sublinear 32K long-context indexing, and full-split 32K evaluation)  
 **Русская версия:** [ARTICLE_RU.md](ARTICLE_RU.md)  
 **Repositories:** [GitHub Engine](https://github.com/Nondual-Observer/cuckoo-cpu) · [Hugging Face Weights](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU)  
-**Theoretical Foundation (DOT):** *Distinction Observable Theory* ([Part I: 2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643))  
+**Theoretical Foundation (DOT):** *Distinction Observable Theory* ([Part I: 2612.00140v1](https://hexagonmath.org/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643))  
 **Russian Patent Applications (FIPS):** No. 2026137954, No. 2026137952, No. 2026138012, No. 2026138010, No. 2026138007, No. 2026138397.
 
 ---
@@ -14,18 +14,18 @@
 
 Qwen3.5-4B pairs 24 GatedDeltaNet linear-attention layers with 8 full-attention layers and a built-in Multi-Token Prediction draft module, delivering strong math and coding accuracy inside a compact parameter budget. Running the 16-bit original on a processor without a graphics card, however, requires 9.32 GB on disk, exceeds 10 GB of host memory, and falls below one token per second on entry-level x86 cores. Standard uniform 4-bit quantization shrinks the file, yet sharp activation peaks in the feed-forward layers of blocks 2, 3, and 31 distort the residual stream and make the model either cut its chain of thought short or repeat itself on harder tasks.
 
-This release brings together a single 2.51 GB weight file (`qwen35-Cuckoo-cpu-mini.sph`) and two native runtimes: a standalone C++17 and pure-C11 engine for desktop and server processors (Windows 11, Linux, and macOS across x86_64 and ARM64) and a Swift Package for Apple Metal GPUs on iPhone, iPad, and Mac. The container packs 4-bit and 8-bit text weights alongside the native speculative draft module in one binary file that weighs 507 MB less than a standard 3.01 GB 4-bit file without a draft head.
+This release brings together a single 2.51 GB weight file (`qwen35-Cuckoo-cpu-mini.sph`) and two native runtimes: a standalone C++17 and pure-C11 engine for desktop and server processors (Windows 11, Linux, and macOS across x86_64 and ARM64) and a Swift Package for Apple Metal GPUs on iPhone, iPad, and Mac. The container packs 4-bit and 8-bit text weights alongside the native speculative draft module in one binary file that weighs 235 – 507 MB less than standard 2.74 – 3.01 GB 4-bit files without a draft head.
 
-We compare three builds head-to-head on two pure-CPU stands: an entry-level Intel Xeon x86_64 AVX2 host with 2 threads and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate full-split 32K accuracy across 1,270 public benchmark tasks:
+We compare three builds head-to-head on two pure-CPU stands: a 4-core Intel Xeon 2.2 GHz x86_64 AVX2 host (4 physical cores, 8 threads) and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate full-split 32K accuracy across 1,270 public benchmark tasks:
 
-- **16-bit:** original unquantized Qwen/Qwen3.5-4B (9.32 GB safetensors) run in PyTorch on CPU and verified 32K BF16 reference suites;
-- **4-bit:** standard Qwen3.5-4B Q4_K_M GGUF (3.01 GB) run in llama.cpp on pure CPU without GPU offload;
+- **16-bit:** original unquantized Qwen/Qwen3.5-4B (9.32 GB safetensors) run in PyTorch on CPU (using 16-bit BF16 for memory footprint and native Intel MKL FP32 BLAS for peak x86 CPU throughput) and verified 32K BF16 reference suites;
+- **4-bit:** standard Qwen3.5-4B Q4_K_M GGUF (2.74 – 3.01 GB) run in llama.cpp on pure CPU without GPU offload;
 - **Cuckoo:** standalone 2.51 GB `qwen35-Cuckoo-cpu-mini.sph` container with embedded draft module, Walsh-Hadamard rotated feed-forward blocks, and hyperbolic 32K indexing.
 
 **Main findings:**
 
-1. **Smaller footprint on disk and in RAM.** Cuckoo reduces disk size 3.7x against 16-bit (2.51 GB vs. 9.32 GB) and cuts peak pure-CPU memory 3.6x on Intel Xeon and 4.0x on 8-core ARM64, staying at 3.6 GB even at a full 32K window.
-2. **Higher pure-CPU and mobile Metal throughput.** On Intel Xeon with 2 threads, Cuckoo decodes 3.8x faster than 16-bit and stays ahead of 4-bit. On 8 ARM64 cores with the exact same prompt, Cuckoo more than doubles both decode speed (48 vs. 23 tok/s) and prompt speed (174 vs. 82 tok/s) over 4-bit, while the Apple Metal GPU engine reaches 491 tok/s prompt processing in 2.6 GB of GPU memory.
+1. **Smaller footprint on disk and in RAM.** Cuckoo reduces disk size 3.7x against 16-bit (2.51 GB vs. 9.32 GB) and cuts peak pure-CPU memory 3.3x on 4-core Intel Xeon (2.9 GB vs. 9.4 GB) and 4.0x on 8-core ARM64, staying at 3.6 GB even at a full 32K window.
+2. **Higher pure-CPU and mobile Metal throughput.** On 4-core Intel Xeon AVX2, Cuckoo decodes 4.5x faster than native Intel MKL FP32 PyTorch (10.9 vs. 2.4 tok/s) and 26% faster than 4-bit (10.9 vs. 8.7 tok/s), widening its lead to 1.6x across 8 threads. On 8 ARM64 cores with the exact same prompt, Cuckoo more than doubles both decode speed (48 vs. 23 tok/s) and prompt speed (174 vs. 82 tok/s) over 4-bit, while the Apple Metal GPU engine reaches 491 tok/s prompt processing in 2.6 GB of GPU memory.
 3. **Preserved next-token probabilities.** On a 56-chunk logit beacon (14,312 tokens), perplexity shifts by only +0.019 relative to 16-bit (3.050 vs. 3.032) with 95.2% top-1 token agreement, while premature `</think>` bias at reasoning forks drops 21x.
 4. **Parity on full-split 32K benchmarks.** Across 1,028 problems in four canonical suites with a 32,768-token ceiling and no thinking truncation, Cuckoo averages 69.8% against the 68.5% 16-bit reference, with zero duplicate `</think>` tags across all 1,270 evaluated traces.
 
@@ -35,7 +35,7 @@ We compare three builds head-to-head on two pure-CPU stands: an entry-level Inte
 
 ![Model Specifications: Qwen3.5-4B Cuckoo](../cards/01_specs_en.png)
 
-*Figure 1. Structural comparison of 16-bit, standard 4-bit (3.01 GB), and Cuckoo (2.51 GB with embedded draft head and sublinear 32K indexing).*
+*Figure 1. Structural comparison of 16-bit, standard 4-bit (2.74 – 3.01 GB), and Cuckoo (2.51 GB with embedded draft head and sublinear 32K indexing).*
 
 ### 2.1 Failure Modes of Uniform 4-Bit Compression on Qwen3.5-4B
 
@@ -78,17 +78,17 @@ Across four canonical public splits totaling 1,028 problems, Cuckoo matches or e
 
 ## 4. Pure-CPU Memory and Speed on x86_64 and ARM64
 
-Because 24 of 32 layers maintain a fixed 53 MB recurrent state and only 8 layers allocate an 8-bit attention cache at 17 KB per token, peak memory stays close to the weight file size on both architectures. At 8,192 tokens, Cuckoo runs in 2.9 GB on Intel Xeon and 3.0 GB on ARM64, shrinking peak RAM by 3.6x to 4.0x compared with 16-bit and by 1.5x to 2.0x compared with standard 4-bit.
+Because 24 of 32 layers maintain a fixed 53 MB recurrent state and only 8 layers allocate an 8-bit attention cache at 17 KB per token, peak memory stays close to the weight file size on both architectures. At 8,192 tokens, Cuckoo runs in 2.9 GB on Intel Xeon and 3.0 GB on ARM64, shrinking peak RAM by 3.3x to 4.0x compared with 16-bit and by 1.6x to 2.0x compared with standard 4-bit.
 
 ![Runtime Memory on Pure CPU](../cards/02_memory_cpu_en.png)
 
-*Figure 3. Weight size on disk and peak process RAM at 8,192-token context without GPU on Intel Xeon x86_64 and 8-core ARM64.*
+*Figure 3. Weight size on disk and peak process RAM at 8,192-token context without GPU on 4-core Intel Xeon x86_64 and 8-core ARM64.*
 
-On an entry-level single-core Intel Xeon processor (2 threads, AVX2, no GPU), Cuckoo reaches 3.3 tok/s on code and 3.5 tok/s on math, running 3.8x faster than 16-bit and 14% faster than 4-bit on decode while matching 4-bit closely on prompt processing (6.9 vs. 7.2 tok/s).
+On a 4-core Intel Xeon 2.2 GHz processor (AVX2, no GPU), branchless unsigned AVX2 integer dot products paired with bit-exact speculative drafting reach 10.9 tok/s on code and 11.9 tok/s on math, scaling up to 13.2 – 14.8 tok/s across 8 threads. Against PyTorch's fastest native Intel MKL FP32 path, Cuckoo decodes 4.5x faster (10.9 vs. 2.4 tok/s) and processes prompts 1.5x faster (27.2 vs. 18.5 tok/s), while beating 4-bit by 26% on decode (10.9 vs. 8.7 tok/s) and edging it out on prompt prefill (27.2 vs. 26.4 tok/s).
 
 ![Pure-CPU Speed on Intel Xeon x86_64 AVX2](../cards/03_speed_cpu_x86_en.png)
 
-*Figure 4. Pure-CPU decode and prompt prefill throughput on a 1-core / 2-thread Intel Xeon 2.0 GHz AVX2 host without GPU.*
+*Figure 4. Pure-CPU decode and prompt prefill throughput on a 4-core Intel Xeon 2.2 GHz AVX2 host without GPU.*
 
 On 8 ARM64 cores with Metal GPU disabled (0% GPU) and on the exact same 51-token prompt for all three builds, direct INT8 dot-product kernels with bit-exact speculative drafting double both generation (48 vs. 23 tok/s) and prompt processing (174 vs. 82 tok/s) over 4-bit, while beating 16-bit by 7.5x on decode and 33.5x on prompt processing.
 
@@ -100,12 +100,12 @@ On 8 ARM64 cores with Metal GPU disabled (0% GPU) and on the exact same 51-token
 
 | Pure-CPU Platform | 16-bit, tok/s ↑ | 4-bit, tok/s ↑ | **Cuckoo, tok/s ↑** |
 | :--- | :---: | :---: | :---: |
-| Xeon AVX2 (2 thr.) Decode | 0.9 | 2.9 | **3.3** |
-| Xeon AVX2 (2 thr.) Prefill | 1.5 | **7.2** | 6.9 |
+| Xeon AVX2 (4 cores) Decode | 2.4 | 8.7 | **10.9** |
+| Xeon AVX2 (4 cores) Prefill | 18.5 | 26.4 | **27.2** |
 | ARM64 NEON (8 cores) Decode | 6.4 | 22.6 | **47.5** |
 | ARM64 NEON (8 cores) Prefill | 5.2 | 81.6 | **174.1** |
 
-*Equal-prompt pure-CPU summary on the 51-token C11 task (`T = 0`, 0% GPU). In thinking mode on math, Cuckoo reaches 3.5 tok/s on 2-thread Xeon and 61.6 tok/s on 8-core ARM64.*
+*Equal-prompt pure-CPU summary on the C11 task (`T = 0`, 0% GPU; Xeon 16-bit speed uses fast Intel MKL FP32 BLAS, while BF16 runs at 0.5 tok/s decode and 3.6 tok/s prefill). In thinking mode on math, Cuckoo reaches 11.9 tok/s on 4-core Xeon (12.0 tok/s on 8 threads) and 61.6 tok/s on 8-core ARM64.*
 
 ### Long-Context Pure-CPU Scaling from 1K to 32K (8-Core ARM64, 0% GPU)
 
@@ -152,7 +152,7 @@ All C++17 and C11 sources pass clean strict compilation plus AddressSanitizer, U
 ### References
 
 1. Qwen Team (2026). *Qwen3.5-4B Model Card and Weights*. [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) (Apache-2.0, Hugging Face).
-2. Zhuk, I. M. (2026). *Distinction Observable Theory (DOT), Parts I and II*. [Hexagon Part I: 2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643).
+2. Zhuk, I. M. (2026). *Distinction Observable Theory (DOT), Parts I and II*. [Hexagon Part I: 2612.00140v1](https://hexagonmath.org/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643).
 3. Yang, S., Kautz, J., and Hatamizadeh, A. (2024). *Gated Delta Networks: Improving Mamba2 with Delta Rule*. [arXiv:2412.06464](https://arxiv.org/abs/2412.06464).
 4. Tseng, A. et al. (2024). *QuIP#: Even Better LLM Quantization with Hadamard Incoherence and Lattice Codebooks*. ICML 2024. [arXiv:2402.04396](https://arxiv.org/abs/2402.04396).
 5. Ashkboos, S. et al. (2024). *QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs*. NeurIPS 2024. [arXiv:2404.00456](https://arxiv.org/abs/2404.00456).

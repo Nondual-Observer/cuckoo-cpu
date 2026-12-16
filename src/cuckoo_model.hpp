@@ -1897,14 +1897,17 @@ public:
         std::vector<float> u_cur(static_cast<size_t>(D));
         std::memcpy(u_cur.data(), commit_h + size_t(n_commit - 1) * D, sizeof(float) * D);
         int32_t tok_cur = commit_toks[n_commit - 1];
-#if defined(CUCKOO_SIMD_AVX2)
-        // On 1-core / 2-HT AVX2 (`t <= 2`, no VNNI), M >= 2 verify is compute-port bound rather than DRAM-bound:
-        // speculate only on high-confidence tokens (`margin >= 1.60`) so MTP=ON never regresses below M=1!
+#if defined(CUCKOO_SIMD_AVX2) && !((defined(__AVX512VNNI__) && defined(__AVX512VL__)) || defined(__AVXVNNI__))
+        // On non-VNNI AVX2, M >= 2 verify is compute-port bound rather than purely DRAM-bound:
+        // scale confidence gating with thread count so MTP always outperforms M=1 without wasted verify batches!
         const bool low_t_avx2 = (pool && pool->num_threads() <= 2);
+        const bool mid_t_avx2 = !low_t_avx2;
 #else
         const bool low_t_avx2 = false;
+        const bool mid_t_avx2 = false;
 #endif
-        const int K_eff = low_t_avx2 ? std::min(K_draft, 2) : K_draft;
+        const int K_eff = low_t_avx2 ? std::min(K_draft, 2)
+                        : (mid_t_avx2 ? std::min(K_draft, 3) : K_draft);
 
         for (int step_d = 0; step_d < K_eff; ++step_d) {
             if (mtp_kv.len + step_d >= max_ctx - 2) break;
@@ -2187,7 +2190,7 @@ public:
                     else if (v > second_v) { second_v = v; }
                 }
                 float margin = best_v - second_v;
-                if (low_t_avx2 && step_d == 0 && margin < 1.60f) break;
+                if (step_d == 0 && margin < (low_t_avx2 ? 1.60f : (mid_t_avx2 ? 1.15f : 0.0f))) break;
                 out_draft_ids.push_back(best_id);
                 out_q_dists.push_back({{best_id, 1.0f}});
                 tok_cur = best_id;
@@ -2196,8 +2199,8 @@ public:
                     draft_seen_extra.push_back(best_id);
                 }
                 // Confidence-gated early stop: skip low-confidence speculative steps & shrink verify batch M!
-                const float m0_gate = low_t_avx2 ? 2.10f : 0.45f;
-                const float m1_gate = low_t_avx2 ? 2.40f : 0.70f;
+                const float m0_gate = low_t_avx2 ? 2.10f : (mid_t_avx2 ? 1.45f : 0.45f);
+                const float m1_gate = low_t_avx2 ? 2.40f : (mid_t_avx2 ? 1.85f : 0.70f);
                 if ((step_d == 0 && margin < m0_gate) || (step_d >= 1 && margin < m1_gate)) break;
             } else {
                 auto dist = build_sparse_dist_indexed(
@@ -2210,6 +2213,7 @@ public:
                 float p2 = (dist.size() >= 2) ? dist[1].second : 0.0f;
                 int32_t top1_id = dist.empty() ? picked : dist[0].first;
                 if (low_t_avx2 && step_d == 0 && (picked != top1_id || p_pick < 0.68f)) break;
+                if (mid_t_avx2 && step_d == 0 && (picked != top1_id || p_pick < 0.50f)) break;
                 out_draft_ids.push_back(picked);
                 out_q_dists.push_back(std::move(dist));
                 tok_cur = picked;
@@ -2222,6 +2226,8 @@ public:
                 float p_gap = p1 - p2;
                 if (low_t_avx2) {
                     if (p_pick < 0.78f || p_gap < 0.25f) break;
+                } else if (mid_t_avx2) {
+                    if (p_pick < 0.58f || p_gap < 0.15f) break;
                 } else {
                     if (step_d == 0 && (p_pick < 0.20f || (p_pick < 0.32f && p_gap < 0.04f))) break;
                     if (step_d >= 1 && (p_pick < 0.28f || (p_pick < 0.42f && p_gap < 0.06f) || (picked != top1_id && p_pick < 0.35f))) break;

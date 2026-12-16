@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <locale>
 #include <sstream>
 #include <string>
 
@@ -88,14 +89,19 @@ static bool parse_f32_arg(const char *flag, const char *s, float lo, float hi, f
         std::fprintf(stderr, "[ERROR] Empty value for %s\n", flag);
         return false;
     }
-    errno = 0;
-    char *ep = nullptr;
-    float v = std::strtof(s, &ep);
-    if (errno != 0 || !ep || *ep != '\0' || !std::isfinite(v) || v < lo || v > hi) {
+    std::string str(s);
+    if (str.find_first_of(" \t\r\n") != std::string::npos) {
         std::fprintf(stderr, "[ERROR] Invalid %s '%s' (expected finite float in %g..%g)\n", flag, s, double(lo), double(hi));
         return false;
     }
-    out = v;
+    std::istringstream iss(str);
+    iss.imbue(std::locale::classic());
+    double dv = 0.0;
+    if (!(iss >> dv) || !iss.eof() || !std::isfinite(dv) || dv < double(lo) || dv > double(hi)) {
+        std::fprintf(stderr, "[ERROR] Invalid %s '%s' (expected finite float in %g..%g)\n", flag, s, double(lo), double(hi));
+        return false;
+    }
+    out = float(dv);
     return true;
 }
 
