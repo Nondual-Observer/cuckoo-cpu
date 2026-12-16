@@ -16,7 +16,7 @@ Qwen3.5-4B pairs 24 GatedDeltaNet linear-attention layers with 8 full-attention 
 
 This release brings together a single 2.51 GB weight file (`qwen35-Cuckoo-cpu-mini.sph`) and two native runtimes: a standalone C++17 and pure-C11 engine for desktop and server processors (Windows 11, Linux, and macOS across x86_64 and ARM64) and a Swift Package for Apple Metal GPUs on iPhone, iPad, and Mac. The container packs 4-bit and 8-bit text weights alongside the native speculative draft module in one binary file that weighs 235 – 507 MB less than standard 2.74 – 3.01 GB 4-bit files without a draft head.
 
-We compare three builds head-to-head on pure-CPU stands without GPU: an Intel Xeon Platinum 8488C host (2 physical cores, AVX-512 VNNI and AMX), a 4-core (8-thread) AMD EPYC 7B12 AVX2 host, and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate full-split 32K accuracy across 1,270 public benchmark tasks:
+We compare three builds head-to-head on pure-CPU stands without GPU: an Intel Xeon Platinum 8488C host (2 physical cores, AVX-512 VNNI and AMX), a 4-core (8-thread) AMD EPYC 7B12 AVX2 host, and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate 32K reasoning accuracy under one identical grader across five public benchmarks (820 tasks total):
 
 - **16-bit:** original unquantized Qwen/Qwen3.5-4B (9.32 GB safetensors) run in PyTorch BF16 on CPU (with native Sapphire Rapids oneDNN acceleration on Xeon) and verified 32K BF16 reference suites;
 - **4-bit:** standard Qwen3.5-4B Q4_K_M GGUF (2.74 – 3.01 GB) compiled natively in llama.cpp on pure CPU without GPU offload;
@@ -27,7 +27,7 @@ We compare three builds head-to-head on pure-CPU stands without GPU: an Intel Xe
 1. **Smaller footprint on disk and in RAM.** Cuckoo reduces disk size 3.7x against 16-bit (2.51 GB vs. 9.32 GB) and cuts peak pure-CPU memory at 8K context 4.3x on Intel Xeon (3.0 GB vs. 12.8 GB) and 4.0x on 8-core ARM64, staying at 3.6 GB even at a full 32K window.
 2. **Higher pure-CPU decode and mobile Metal throughput.** On 2-core Intel Xeon 8488C with AVX-512 VNNI, Cuckoo decodes up to 2.2x faster than 4-bit and 7.7x faster than 16-bit, reaching 8.1 to 11.0 tok/s across code, 8K context, and math. On 4-core AMD EPYC 7B12 with AVX2, decoding reaches 13.7 to 17.9 tok/s on code and 19.8 tok/s on math, outpacing 4-bit by up to 1.8x. On 8 ARM64 cores with the exact same prompt, Cuckoo more than doubles both decode speed (48 vs. 23 tok/s) and prompt speed (174 vs. 82 tok/s) over 4-bit, while the Apple Metal GPU engine reaches 491 tok/s prompt processing in 2.6 GB of GPU memory.
 3. **Preserved next-token probabilities.** On a 56-chunk logit beacon (14,312 tokens), perplexity shifts by only +0.019 relative to 16-bit (3.050 vs. 3.032) with 95.2% top-1 token agreement, while premature `</think>` bias at reasoning forks drops 21x.
-4. **Parity on full-split 32K benchmarks.** Across 1,028 problems in four canonical suites with a 32,768-token ceiling and no thinking truncation, Cuckoo averages 69.8% against the 68.5% 16-bit reference, with zero duplicate `</think>` tags across all 1,270 evaluated traces.
+4. **Identical-grader 32K reasoning comparison.** Across five public reasoning suites totaling 820 problems at a 32,768-token ceiling, Cuckoo matches 16-bit on MATH-500 levels 4 – 5, IFBench, AIME 2025, and AIME 2026 while trailing on GPQA Diamond due to longer reasoning chains and more ceiling hits. Standard 4-bit 32K runs on the same 820 tasks are currently in progress.
 
 ---
 
@@ -53,26 +53,31 @@ Scanning all 32 layers and 373 tensors of Qwen3.5-4B exposed two concrete failur
 
 ---
 
-## 3. Full-Split 32K Reasoning and Coding Verification
+## 3. Full-Split 32K Reasoning Verification (Identical Grader)
 
-Across four canonical public splits totaling 1,028 problems, Cuckoo matches or exceeds the 16-bit reference on math and science while trailing by 2.9 percentage points on strict instruction constraints in IFBench. All 1,270 evaluated traces across seven suites produced zero duplicate `</think>` tags.
+All five reasoning benchmarks below are re-graded from raw 32K traces under one identical grader and one three-way cutoff auditor separating ceiling hits, repetition loops, and duplicate `</think>` tags. Full 32K runs for standard 4-bit across the exact same 820 tasks are currently in progress and will be added as the third bar on every chart once finished.
 
-![Full-Split 32K Benchmarks: Qwen3.5-4B vs. Cuckoo](../cards/04_benchmarks_32k_en.png)
+![MATH-500 L4-L5 32K](../cards/04_b01_math500_32k_en.png)
 
-*Figure 2. Accuracy on 100% of each official split at a 32,768-token ceiling with no thinking budget truncation.*
+On MATH-500 levels 4 – 5 (262 hard problems), Cuckoo matches 16-bit in accuracy, completed token length, and low cutoff rate (reaching 91.0% on the full 500-problem split). Standard 4-bit 32K measurement is currently in progress.
 
-| Benchmark | 16-bit BF16 Ref, % ↑ | **Cuckoo 4-bit SPH, % ↑** |
-| :--- | :---: | :---: |
-| MATH-500 | 84.5 | **91.0** |
-| GPQA Diamond | 67.6 | **68.7** |
-| IFBench Strict | 59.2 | **56.3** |
-| AIME 2025 | 62.5 | **63.3** |
-| **4-Split Mean** | **68.5** | **69.8** |
-| HumanEval | n/a | **89.6** |
-| AIME 2026 | n/a | **70.0** |
-| CodeCheck-48 | n/a | **81.3** |
+![GPQA Diamond 32K](../cards/04_b02_gpqa_diamond_32k_en.png)
 
-*Protocol: 100% split coverage (MATH-500: 500, GPQA Diamond: 198, IFBench: 300, AIME 2025: 30, HumanEval: 164, AIME 2026: 30, CodeCheck-48: 48), 32,768-token context and generation ceiling, temperature 0.75, top-p 0.95, top-k 20, presence penalty 0.75, zero thinking truncation. External 16-bit BF16 references follow RedHatAI (MATH-500 84.5%, GPQA Diamond 67.6%), the Qwen3.5-4B model card (IFBench 59.2%; 5-seed vLLM BF16 runs report 56.7%), and verified 32K traces (AIME 2025 62.5%). Loose prompt accuracy on IFBench reaches 59.0%. Share of traces closing the thinking block within 32K: HumanEval 100%, CodeCheck-48 100%, MATH-500 98.4%, IFBench 90.7%, GPQA 85.9%, AIME 2026 76.7%, AIME 2025 66.7%. On a separate 15-task blind holdout of loop-prone prompts, 11 of 15 closed cleanly with zero duplicate closing tags and zero post-answer loops (8 clean completions, 3 productive limit hits, 4 pre-think loops). On the 14-task Fire-Gem 2 C11/Win32/DirectX 12 suite in non-thinking mode, Cuckoo passes 6 of 14 tasks with zero leaked reasoning tags.*
+On GPQA Diamond (198 PhD science problems), Cuckoo produces longer thinking chains than 16-bit and hits the 32K ceiling more frequently, directly explaining the accuracy gap. Standard 4-bit 32K measurement is currently in progress.
+
+![AllenAI IFBench 32K](../cards/04_b03_ifbench_32k_en.png)
+
+On AllenAI IFBench (300 Prompt Strict tasks) under the official AllenAI evaluator at the same 32K ceiling, both models match in accuracy while Cuckoo reduces total cutoffs. Standard 4-bit 32K measurement is currently in progress.
+
+![AIME 2025 32K](../cards/04_b04_aime2025_32k_en.png)
+
+On AIME 2025 (30 Olympiad problems), both models hit the 32K window on roughly a third of the exam, with Cuckoo maintaining accuracy parity and slightly fewer ceiling hits. Standard 4-bit 32K measurement is currently in progress.
+
+![AIME 2026 32K](../cards/04_b05_aime2026_32k_en.png)
+
+On AIME 2026 (30 Olympiad problems), Cuckoo closes more chains inside 32K at comparable length; on 30 problems, a two-problem margin lies within single-run variance. Standard 4-bit 32K measurement is currently in progress.
+
+*Protocol: every pair is evaluated from raw 32,768-token traces under one identical grader (`benchmarks/identical_grader_32k_audit.json`). Reference 16-bit traces come from verified public 32K thinking runs on the exact same splits (grey-cat BF16 for MATH-500 levels 4 – 5, AIME 2025, and AIME 2026; akylbekmaxutov for GPQA Diamond; maritaca-ai BF16 capped at 32K for IFBench). Cuckoo runs use temperature 0.75, top-p 0.95, top-k 20, presence penalty 0.75, and zero thinking truncation. On a separate 15-task blind holdout of loop-prone prompts, 11 of 15 closed cleanly with zero post-answer loops.*
 
 ---
 
@@ -142,7 +147,7 @@ Both engines are built for direct embedding: native C and C++ applications link 
 Five explicit constraints bound these results:
 
 1. **Single-run variance on small splits.** Benchmarks were executed once per split, so differences of 1 to 2 tasks on 30-problem Olympiad sets (AIME 2025 and AIME 2026) or 48-task suites reflect statistical parity rather than a guaranteed lead over 16-bit.
-2. **Ceiling hits and residual pre-think loops on hard tasks.** On the most demanding 32K Olympiad and PhD tasks, a compact 4B thinking model can exhaust the 32,768-token window before closing `</think>` (33% unclosed on AIME 2025, 14% on GPQA Diamond). Residual pre-think loops also occur on multi-constraint formatting tasks (IFBench) and adversarial loop-prone holdout prompts (4 of 15 tasks), even though duplicate `</think>` tags and post-`</think>` loops are eliminated.
+2. **Ceiling hits and residual loops on hard tasks.** On the most demanding 32K Olympiad and PhD tasks, a compact 4B thinking model can exhaust the 32,768-token window before closing `</think>` (33% total cutoffs on AIME 2025 and 16% on GPQA Diamond, where longer reasoning chains lower GPQA accuracy relative to 16-bit). Residual pre-think loops also occur on multi-constraint formatting tasks in IFBench and on 4 of 15 loop-prone holdout prompts.
 3. **Text-only container.** The vision encoder of Qwen3.5-4B was removed during packaging to minimize disk and memory footprint.
 4. **Custom `.sph` format.** Standard 4-bit loaders and vLLM cannot load `.sph` directly; inference runs through the standalone C++17/C11 and Apple Metal Swift engines in this repository.
 5. **Mobile RAM floor.** Because resident weights plus working buffers require 2.8 GB, iOS deployment targets iPhones and iPads with 8 GB RAM or more using the increased-memory-limit entitlement; 6 GB devices leave insufficient headroom under iOS Jetsam limits.

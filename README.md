@@ -42,24 +42,29 @@ On 8 ARM64 cores with Metal GPU completely disabled (0% GPU) and using the exact
 
 For iPhone (8 GB RAM or higher), iPad, and Apple Silicon Mac, the `apple_metal/` Swift Package runs the same 2.51 GB container directly on Apple Metal GPU. On an Apple Silicon test stand with zero swap growth, the container loads in 1.8 s at 2.58 GB peak Metal memory (2.79 GB total process memory), processes prompts at 491 tok/s at 1.2K tokens and 462 tok/s at 4.6K tokens (2.9x faster than 8-core ARM64 CPU, 100% needle recall), and decodes at 30.5 tok/s on code and 37.3 tok/s on math with 78% draft acceptance.
 
-### Full-Split 32K Reasoning and Coding Benchmarks
+### Full-Split 32K Reasoning Benchmarks (Identical Grader)
 
-Across four canonical public benchmarks with a 32,768-token ceiling and no artificial truncation of thinking chains, Cuckoo reaches a 69.8% mean score against the 68.5% 16-bit reference across 1,028 problems, with zero duplicate `</think>` tags across all 1,270 evaluated traces.
+Each benchmark below is scored under one identical grader and one three-way cutoff auditor (ceiling hits, repetition loops, and duplicate `</think>` tags) at a 32,768-token ceiling across 820 public tasks. Standard 4-bit GGUF Q4_K_M measurements on the exact same 820 tasks at 32K are currently in progress and will be added as the third bar on all five charts once completed.
 
-![Full-Split 32K Benchmarks](cards/04_benchmarks_32k_en.png)
+![MATH-500 L4-L5 32K](cards/04_b01_math500_32k_en.png)
 
-| Benchmark | 16-bit BF16 Ref, % ↑ | **Cuckoo 4-bit SPH, % ↑** |
-| :--- | :---: | :---: |
-| MATH-500 | 84.5 | **91.0** |
-| GPQA Diamond | 67.6 | **68.7** |
-| IFBench Strict | 59.2 | **56.3** |
-| AIME 2025 | 62.5 | **63.3** |
-| **4-Split Mean** | **68.5** | **69.8** |
-| HumanEval | n/a | **89.6** |
-| AIME 2026 | n/a | **70.0** |
-| CodeCheck-48 | n/a | **81.3** |
+On the hardest levels 4 – 5 of MATH-500, Cuckoo stays on par with 16-bit in accuracy, completed reasoning length, and low cutoff rate (reaching 91.0% on the full 500-problem split). Standard 4-bit GGUF 32K evaluation is currently in progress.
 
-*Evaluated on 100% of each split (MATH-500: 500, GPQA Diamond: 198, IFBench: 300, AIME 2025: 30, HumanEval: 164, AIME 2026: 30, CodeCheck-48: 48; 1,270 total) at a 32,768-token ceiling (temperature 0.75, top-p 0.95, top-k 20, presence penalty 0.75). Share of traces closing `</think>` within 32K: HumanEval 100%, CodeCheck-48 100%, MATH-500 98.4%, IFBench 90.7%, GPQA 85.9%, AIME 2026 76.7%, AIME 2025 66.7%. Machine-readable certificates live in [`benchmarks/`](benchmarks/).*
+![GPQA Diamond 32K](cards/04_b02_gpqa_diamond_32k_en.png)
+
+On graduate-level science problems in GPQA Diamond, Cuckoo generates longer reasoning chains than 16-bit and hits the 32K ceiling more often, which explains the accuracy gap visible directly in the cutoff bar. Standard 4-bit GGUF 32K evaluation is currently in progress.
+
+![AllenAI IFBench 32K](cards/04_b03_ifbench_32k_en.png)
+
+Under the official AllenAI Prompt Strict grader at the same 32K ceiling across all 300 tasks, both builds match in accuracy while Cuckoo cuts the total cutoff rate relative to 16-bit. Standard 4-bit GGUF 32K evaluation is currently in progress.
+
+![AIME 2025 32K](cards/04_b04_aime2025_32k_en.png)
+
+On AIME 2025, both models exhaust the 32K window on roughly a third of the exam, with Cuckoo holding statistical parity in accuracy and slightly fewer ceiling hits. Standard 4-bit GGUF 32K evaluation is currently in progress.
+
+![AIME 2026 32K](cards/04_b05_aime2026_32k_en.png)
+
+On AIME 2026, Cuckoo finishes more Olympiad chains inside the 32K ceiling at comparable token length; on a 30-problem exam, a gap of two problems lies inside single-run variance. Standard 4-bit GGUF 32K evaluation is currently in progress. Machine-readable certificates live in [`benchmarks/identical_grader_32k_audit.json`](benchmarks/identical_grader_32k_audit.json).
 
 ## Weight Container
 

@@ -1,0 +1,287 @@
+{
+  "schema": "cuckoo_identical_grader_32k_v1",
+  "model": "Qwen3.5-4B-DOT-Cuckoo-CPU",
+  "ceiling_tokens": 32768,
+  "status_4bit_gguf": "in_progress (unsloth/Qwen3.5-4B-GGUF Q4_K_M on 820 tasks at 32,768 ceiling)",
+  "benchmarks": {
+    "MATH500_L4L5_262": {
+      "split_size": 262,
+      "16bit_bf16": {
+        "n": 524,
+        "solved": 457,
+        "score_pct": 87.21,
+        "n_closed": 503,
+        "tok_done_mean_k": 8.14,
+        "tok_all_mean_k": 9.09,
+        "cut_tot_pct": 4.01,
+        "cut_healthy_pct": 3.82,
+        "cut_loop_noans_pct": 0.0,
+        "cut_broken_with_ans_pct": 0.19,
+        "counts": {
+          "healthy": 20,
+          "loop_noans": 0,
+          "broken_with_ans": 1
+        },
+        "closed_with_loop_count": 6,
+        "closed_with_loop_pct": 1.15
+      },
+      "cuckoo_4bit_sph": {
+        "n": 262,
+        "solved": 232,
+        "score_pct": 88.55,
+        "n_closed": 253,
+        "tok_done_mean_k": 8.33,
+        "tok_all_mean_k": 9.16,
+        "cut_tot_pct": 3.44,
+        "cut_healthy_pct": 2.67,
+        "cut_loop_noans_pct": 0.76,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 7,
+          "loop_noans": 2,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 8,
+        "closed_with_loop_pct": 3.05
+      },
+      "cuckoo_full_500": {
+        "n": 500,
+        "solved": 455,
+        "score_pct": 91.0,
+        "n_closed": 491,
+        "tok_done_mean_k": 5.99,
+        "tok_all_mean_k": 6.46,
+        "cut_tot_pct": 1.8,
+        "cut_healthy_pct": 1.4,
+        "cut_loop_noans_pct": 0.4,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 7,
+          "loop_noans": 2,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 12,
+        "closed_with_loop_pct": 2.4
+      },
+      "reference_source": "grey-cat/cs6013-qwen35-4b-base-traces (BF16, 32K, 2 seeds, N=524)"
+    },
+    "GPQA_DIAMOND_198": {
+      "split_size": 198,
+      "16bit_bf16": {
+        "gpqa_reason_rp1.00_pp1.50": {
+          "n": 594,
+          "solved": 155,
+          "score_pct": 26.09,
+          "n_closed": 590,
+          "tok_done_mean_k": 10.54,
+          "tok_all_mean_k": 10.69,
+          "cut_tot_pct": 0.67,
+          "cut_healthy_pct": 0.51,
+          "cut_loop_noans_pct": 0.17,
+          "cut_broken_with_ans_pct": 0.0,
+          "counts": {
+            "healthy": 3,
+            "loop_noans": 1,
+            "broken_with_ans": 0
+          },
+          "closed_with_loop_count": 5,
+          "closed_with_loop_pct": 0.84,
+          "ak_reported_acc_pct": 73.91,
+          "matched_to_our_gpqa": 579,
+          "trace_tok_ge_31700": 1
+        },
+        "gpqa_reason_rp1.00_pp0.00": {
+          "n": 594,
+          "solved": 163,
+          "score_pct": 27.44,
+          "n_closed": 592,
+          "tok_done_mean_k": 11.86,
+          "tok_all_mean_k": 11.93,
+          "cut_tot_pct": 0.34,
+          "cut_healthy_pct": 0.34,
+          "cut_loop_noans_pct": 0.0,
+          "cut_broken_with_ans_pct": 0.0,
+          "counts": {
+            "healthy": 2,
+            "loop_noans": 0,
+            "broken_with_ans": 0
+          },
+          "closed_with_loop_count": 12,
+          "closed_with_loop_pct": 2.02,
+          "ak_reported_acc_pct": 77.44,
+          "matched_to_our_gpqa": 579,
+          "trace_tok_ge_31700": 2
+        }
+      },
+      "cuckoo_4bit_sph": {
+        "n": 198,
+        "solved": 135,
+        "score_pct": 68.18,
+        "n_closed": 166,
+        "tok_done_mean_k": 14.08,
+        "tok_all_mean_k": 17.08,
+        "cut_tot_pct": 16.16,
+        "cut_healthy_pct": 10.1,
+        "cut_loop_noans_pct": 4.04,
+        "cut_broken_with_ans_pct": 2.02,
+        "counts": {
+          "healthy": 20,
+          "loop_noans": 8,
+          "broken_with_ans": 4
+        },
+        "closed_with_loop_count": 19,
+        "closed_with_loop_pct": 9.6
+      },
+      "reference_source": "akylbekmaxutov/Text-penalty-sampling (Qwen3.5-4B, 32K, pp=1.5, 3 seeds, N=594)"
+    },
+    "IFBENCH_300": {
+      "split_size": 300,
+      "16bit_bf16": {
+        "16-bit BF16 (maritaca @ 32K cap)": {
+          "n": 300,
+          "solved": 169,
+          "score_pct": 56.33,
+          "n_closed": 257,
+          "tok_done_mean_k": 7.7,
+          "tok_all_mean_k": 11.3,
+          "cut_tot_pct": 14.33,
+          "cut_healthy_pct": 5.0,
+          "cut_loop_noans_pct": 9.33,
+          "cut_broken_with_ans_pct": 0.0,
+          "counts": {
+            "healthy": 15,
+            "loop_noans": 28,
+            "broken_with_ans": 0
+          },
+          "closed_with_loop_count": 46,
+          "closed_with_loop_pct": 15.33,
+          "loose_acc_pct": 60.0
+        },
+        "16-bit BF16 (maritaca @ 262K)": {
+          "n": 300,
+          "solved": 169,
+          "score_pct": 56.33,
+          "n_closed": 265,
+          "tok_done_mean_k": 9.14,
+          "tok_all_mean_k": 38.65,
+          "cut_tot_pct": 11.67,
+          "cut_healthy_pct": 1.0,
+          "cut_loop_noans_pct": 10.67,
+          "cut_broken_with_ans_pct": 0.0,
+          "counts": {
+            "healthy": 3,
+            "loop_noans": 32,
+            "broken_with_ans": 0
+          },
+          "closed_with_loop_count": 46,
+          "closed_with_loop_pct": 15.33,
+          "loose_acc_pct": 60.33
+        }
+      },
+      "cuckoo_4bit_sph": {
+        "n": 300,
+        "solved": 169,
+        "score_pct": 56.33,
+        "n_closed": 269,
+        "tok_done_mean_k": 7.6,
+        "tok_all_mean_k": 10.19,
+        "cut_tot_pct": 10.33,
+        "cut_healthy_pct": 2.0,
+        "cut_loop_noans_pct": 8.33,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 6,
+          "loop_noans": 25,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 93,
+        "closed_with_loop_pct": 31.0
+      },
+      "reference_source": "maritaca-ai/observatorio-maritaca (Qwen3.5-4B BF16, pp=1.5, capped at 32,768, N=300)"
+    },
+    "AIME_2025_30": {
+      "split_size": 30,
+      "16bit_bf16": {
+        "n": 120,
+        "solved": 75,
+        "score_pct": 62.5,
+        "n_closed": 75,
+        "tok_done_mean_k": 16.78,
+        "tok_all_mean_k": 22.49,
+        "cut_tot_pct": 37.5,
+        "cut_healthy_pct": 36.67,
+        "cut_loop_noans_pct": 0.83,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 44,
+          "loop_noans": 1,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 0,
+        "closed_with_loop_pct": 0.0
+      },
+      "cuckoo_4bit_sph": {
+        "n": 30,
+        "solved": 19,
+        "score_pct": 63.33,
+        "n_closed": 20,
+        "tok_done_mean_k": 15.66,
+        "tok_all_mean_k": 21.27,
+        "cut_tot_pct": 33.33,
+        "cut_healthy_pct": 30.0,
+        "cut_loop_noans_pct": 3.33,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 9,
+          "loop_noans": 1,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 0,
+        "closed_with_loop_pct": 0.0
+      },
+      "reference_source": "grey-cat/cs6013-qwen35-4b-base-traces (BF16, 32K, 4 seeds, N=120)"
+    },
+    "AIME_2026_30": {
+      "split_size": 30,
+      "16bit_bf16": {
+        "n": 120,
+        "solved": 74,
+        "score_pct": 61.67,
+        "n_closed": 75,
+        "tok_done_mean_k": 18.37,
+        "tok_all_mean_k": 23.48,
+        "cut_tot_pct": 37.5,
+        "cut_healthy_pct": 33.33,
+        "cut_loop_noans_pct": 2.5,
+        "cut_broken_with_ans_pct": 1.67,
+        "counts": {
+          "healthy": 40,
+          "loop_noans": 3,
+          "broken_with_ans": 2
+        },
+        "closed_with_loop_count": 2,
+        "closed_with_loop_pct": 1.67
+      },
+      "cuckoo_4bit_sph": {
+        "n": 30,
+        "solved": 21,
+        "score_pct": 70.0,
+        "n_closed": 22,
+        "tok_done_mean_k": 18.81,
+        "tok_all_mean_k": 22.46,
+        "cut_tot_pct": 26.67,
+        "cut_healthy_pct": 23.33,
+        "cut_loop_noans_pct": 3.33,
+        "cut_broken_with_ans_pct": 0.0,
+        "counts": {
+          "healthy": 7,
+          "loop_noans": 1,
+          "broken_with_ans": 0
+        },
+        "closed_with_loop_count": 2,
+        "closed_with_loop_pct": 6.67
+      },
+      "reference_source": "grey-cat/cs6013-qwen35-4b-base-traces (BF16, 32K, 4 seeds, N=120)"
+    }
+  }
+}
