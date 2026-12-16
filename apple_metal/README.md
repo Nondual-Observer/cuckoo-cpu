@@ -44,19 +44,19 @@ print(result.finalText)
 
 Measured on Apple M1 Max (macOS arm64, 0 MB swap growth) with the exact same 2.51 GB `qwen35-Cuckoo-cpu-mini.sph` container (`benchmarks/apple_metal_gpu_verified.json`), plus clean arm64 cross-compilation against the iOS 17+ SDK (`iPhoneOS`):
 
-| Workload | Prefill (tok/s) ↑ | Decode (tok/s) ↑ | Peak Metal Memory ↓ |
+| Workload | Prefill, tok/s ↑ | Decode, tok/s ↑ | Peak Metal Memory, GB ↓ |
 | :--- | :---: | :---: | :---: |
-| C11 Code (no-think, 1-tok) | 118.2 | 25.8 | 2.66 GB |
-| C11 Code (no-think, MTP 60.4%) | 280.7 | 30.5 | 2.58 GB |
-| Math Reasoning (think, MTP 78.2%) | 310.8 | 37.3 | 2.60 GB |
-| 1,227-Token NIAH (PASS) | 491.0 | 28.4 | 2.78 GB |
-| 4,567-Token NIAH (PASS) | 461.8 | 29.1 | 2.90 GB |
+| C11 Code (no-think, 1-tok) | 118.2 | 25.8 | 2.66 |
+| C11 Code (no-think, MTP 60.4%) | 280.7 | 30.5 | 2.58 |
+| Math Reasoning (think, MTP 78.2%) | 310.8 | 37.3 | 2.60 |
+| 1,227-Token NIAH (PASS) | 491.0 | 28.4 | 2.78 |
+| 4,567-Token NIAH (PASS) | 461.8 | 29.1 | 2.90 |
 
-*Weight-free GPU kernel tests (`cuckoo-metal --self-test` and `XCTest`) pass all 6 kernel groups (`deltanet_fp32` max error 5.24e-5, `flashattn256` max error 1.85e-4, `q4_gemv` max error 2.27e-3) at 477 - 496 GB/s effective Q4 GEMV bandwidth.*
+*Weight-free GPU kernel tests (`cuckoo-metal --self-test` and XCTest) pass all 6 kernel groups (DeltaNet FP32 max error 5.24e-5, FlashAttn256 max error 1.85e-4, Q4 GEMV max error 2.27e-3) at 477 – 496 GB/s effective Q4 GEMV bandwidth.*
 
-## macOS Build, Weight-Free Kernel Tests & CLI
+## macOS Build, Weight-Free Kernel Tests, and CLI
 
-Requires full Xcode (`mlx-swift` compiles Metal shaders via Xcode's `metal` toolchain):
+Requires full Xcode (mlx-swift compiles Metal shaders via Xcode's `metal` toolchain):
 
 ```bash
 # 1. Build Release CLI and Metal shaders on Apple Silicon macOS
