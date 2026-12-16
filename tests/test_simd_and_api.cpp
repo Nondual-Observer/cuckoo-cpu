@@ -297,13 +297,24 @@ static int test_q4_and_q3_simd() {
 #else
             (void)sum_check;
 #endif
+            int32_t sum_lin_check = 0;
             for (int i = 0; i < 64; ++i) {
                 int vl = std::max(-127, std::min(127, int(std::lrintf(xb[i] * inv))));
                 if (std::abs(int(q_lin[size_t(b)].q[i]) - vl) > 1) {
                     std::fprintf(stderr, "FAIL quantize_act_q8_lin block %d i=%d\n", b, i);
                     return 1;
                 }
+                sum_lin_check += int32_t(q_lin[size_t(b)].q[i]);
             }
+#if defined(CUCKOO_X86_VNNI)
+            if (q_lin[size_t(b)].sum_x != sum_lin_check) {
+                std::fprintf(stderr, "FAIL quantize_act_q8_lin sum_x block %d: got=%d exp=%d\n",
+                             b, q_lin[size_t(b)].sum_x, sum_lin_check);
+                return 1;
+            }
+#else
+            (void)sum_lin_check;
+#endif
         }
 
         // Verify 4-head GQA KV dot_k + add_v
@@ -344,11 +355,9 @@ static int test_q4_and_q3_simd() {
         TensorView W_f16 { "w_f16", TensorDType::F16, R, C, false, reinterpret_cast<const uint8_t *>(buf_f16.data()), buf_f16.size() * 2 };
 
         for (int M_big : { 2, 3, 4, 5, 6, 7, 8, 13, 17, 32 }) {
-#if defined(__APPLE__) && defined(CUCKOO_USE_ACCELERATE)
-            const float tol = (M_big < 16) ? 0.0f : 1e-4f;
-#else
-            const float tol = 0.0f; // 0-ULP bit-for-bit equality across M=1..32 on AVX2 & Scalar!
-#endif
+            // M in {2,3,4} (speculative MTP verify) MUST maintain 0.0f ULP bit-exact equality vs M=1!
+            // M >= 5 (prompt prefill) uses zero-hadd vector float accumulators (< 1e-4f vs M=1).
+            const float tol = (M_big <= 4) ? 0.0f : 1e-4f;
             auto eq_m = [&](float a, float b) -> bool {
                 return (tol == 0.0f) ? (a == b) : near_eq(a, b, tol);
             };

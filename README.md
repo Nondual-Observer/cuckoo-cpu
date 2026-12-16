@@ -20,15 +20,17 @@ Cuckoo pairs a standalone C++17 and pure-C11 CPU inference engine (Windows 11, L
 
 ### Runtime Memory Without GPU
 
-On pure CPU at an 8,192-token context, Cuckoo cuts peak host RAM by 3.3x on 4-core Intel Xeon (2.9 GB vs. 9.4 GB) and by 4.0x on 8-core ARM64 (3.0 GB vs. 12.1 GB). Even at a full 32,768-token window, peak host RAM stays at 3.6 GB, fitting inside standard 8 GB and 16 GB laptops without swapping.
+On pure CPU at an 8,192-token context, Cuckoo cuts peak host RAM by 4.3x on Intel Xeon x86 (3.0 GB vs. 12.8 GB in 16-bit PyTorch and 6.2 GB in 4-bit GGUF) and by 4.0x on 8-core ARM64 (3.0 GB vs. 12.1 GB). Even at a full 32,768-token window, peak host RAM stays at 3.6 GB, fitting inside standard 8 GB and 16 GB laptops without swapping.
 
 ![Pure-CPU Runtime Memory](cards/02_memory_cpu_en.png)
 
 ### Pure-CPU Speed on x86_64 and ARM64
 
-On a 4-core Intel Xeon 2.2 GHz AVX2 host without GPU, Cuckoo accelerates code decoding 4.5x over PyTorch's fastest native Intel MKL FP32 path (10.9 vs. 2.4 tok/s) and reaches 11.9 tok/s on math, outperforming standard 4-bit GGUF by 26% at 4 cores (10.9 vs. 8.7 tok/s) and by 1.6x at 8 threads while saving 1.7 GB of RAM.
+On an Intel Xeon Platinum 8488C host without GPU (2 physical cores, AVX-512 VNNI), native 512-bit integer kernels paired with bit-exact embedded Multi-Token Prediction accelerate decoding to 8.1 tok/s on code (1.7x vs. 4.9 tok/s in 4-bit GGUF), 10.0 tok/s at an 8K context (2.1x vs. 4.7 tok/s GGUF and 7.7x vs. 1.3 tok/s in 16-bit PyTorch), and 11.0 tok/s on math (2.2x vs. GGUF), while cutting 8K peak RAM from 6.2 GB to 3.0 GB. On a 4-core (8-thread) AMD EPYC 7B12 AVX2 host, decoding reaches 13.7 – 14.1 tok/s on code, 15.1 – 17.9 tok/s at 8K context (1.7x vs. 10.8 tok/s GGUF at 8 threads), and 19.8 tok/s on math (`benchmarks/xeon8488c_avx512_3way_verified.json`, `benchmarks/epyc_4core_avx2_v12_verified.json`).
 
-![Pure-CPU Speed on Intel Xeon x86_64 AVX2](cards/03_speed_cpu_x86_en.png)
+![Pure-CPU Decode Speed on Intel Xeon x86_64 AVX-512 VNNI](cards/03_speed_cpu_x86_en.png)
+
+*On x86_64 long contexts from 512 to 7,346 tokens, Cuckoo holds flat prompt prefill (25 – 27 tok/s on 2-core Xeon 8488C and 37 – 40 tok/s on 4-core EPYC) with 100% 2-hop needle recall; on Sapphire Rapids AMX hardware, repacked GGUF GEMM (37 – 43 tok/s) and oneDNN AMX BF16 (38 – 60 tok/s) remain faster on pure prefill.*
 
 On 8 ARM64 cores with Metal GPU completely disabled (0% GPU) and using the exact same 51-token prompt across all three engines, direct INT8 dot-product kernels with bit-exact speculative drafting double both decode (48 vs. 23 tok/s) and prompt processing (174 vs. 82 tok/s) relative to standard 4-bit GGUF, while running 7.5x faster on decode than 16-bit PyTorch.
 
@@ -71,7 +73,7 @@ Across four canonical public benchmarks with a 32,768-token ceiling and no artif
 ### Standalone C++17 / C11 CPU Engine (Windows 11, Linux, macOS)
 
 ```bash
-# 1. Build native CPU engine (Windows 11 MSVC, Linux GCC/Clang AVX2, or macOS/Linux ARM64)
+# 1. Build native CPU engine (auto-detects AVX-512 VNNI, AVX-VNNI, AVX2, or ARM64 NEON)
 cmake -S . -B /tmp/cuckoo_build -DCMAKE_BUILD_TYPE=Release
 cmake --build /tmp/cuckoo_build --config Release --parallel
 ctest --test-dir /tmp/cuckoo_build -C Release --output-on-failure

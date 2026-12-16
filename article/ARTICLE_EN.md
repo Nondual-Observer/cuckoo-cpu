@@ -16,16 +16,16 @@ Qwen3.5-4B pairs 24 GatedDeltaNet linear-attention layers with 8 full-attention 
 
 This release brings together a single 2.51 GB weight file (`qwen35-Cuckoo-cpu-mini.sph`) and two native runtimes: a standalone C++17 and pure-C11 engine for desktop and server processors (Windows 11, Linux, and macOS across x86_64 and ARM64) and a Swift Package for Apple Metal GPUs on iPhone, iPad, and Mac. The container packs 4-bit and 8-bit text weights alongside the native speculative draft module in one binary file that weighs 235 – 507 MB less than standard 2.74 – 3.01 GB 4-bit files without a draft head.
 
-We compare three builds head-to-head on two pure-CPU stands: a 4-core Intel Xeon 2.2 GHz x86_64 AVX2 host (4 physical cores, 8 threads) and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate full-split 32K accuracy across 1,270 public benchmark tasks:
+We compare three builds head-to-head on pure-CPU stands without GPU: an Intel Xeon Platinum 8488C host (2 physical cores, AVX-512 VNNI and AMX), a 4-core (8-thread) AMD EPYC 7B12 AVX2 host, and an 8-core ARM64 NEON host with GPU disabled. We also benchmark the Apple Metal GPU engine on Apple Silicon and evaluate full-split 32K accuracy across 1,270 public benchmark tasks:
 
-- **16-bit:** original unquantized Qwen/Qwen3.5-4B (9.32 GB safetensors) run in PyTorch on CPU (using 16-bit BF16 for memory footprint and native Intel MKL FP32 BLAS for peak x86 CPU throughput) and verified 32K BF16 reference suites;
-- **4-bit:** standard Qwen3.5-4B Q4_K_M GGUF (2.74 – 3.01 GB) run in llama.cpp on pure CPU without GPU offload;
+- **16-bit:** original unquantized Qwen/Qwen3.5-4B (9.32 GB safetensors) run in PyTorch BF16 on CPU (with native Sapphire Rapids oneDNN acceleration on Xeon) and verified 32K BF16 reference suites;
+- **4-bit:** standard Qwen3.5-4B Q4_K_M GGUF (2.74 – 3.01 GB) compiled natively in llama.cpp on pure CPU without GPU offload;
 - **Cuckoo:** standalone 2.51 GB `qwen35-Cuckoo-cpu-mini.sph` container with embedded draft module, Walsh-Hadamard rotated feed-forward blocks, and hyperbolic 32K indexing.
 
 **Main findings:**
 
-1. **Smaller footprint on disk and in RAM.** Cuckoo reduces disk size 3.7x against 16-bit (2.51 GB vs. 9.32 GB) and cuts peak pure-CPU memory 3.3x on 4-core Intel Xeon (2.9 GB vs. 9.4 GB) and 4.0x on 8-core ARM64, staying at 3.6 GB even at a full 32K window.
-2. **Higher pure-CPU and mobile Metal throughput.** On 4-core Intel Xeon AVX2, Cuckoo decodes 4.5x faster than native Intel MKL FP32 PyTorch (10.9 vs. 2.4 tok/s) and 26% faster than 4-bit (10.9 vs. 8.7 tok/s), widening its lead to 1.6x across 8 threads. On 8 ARM64 cores with the exact same prompt, Cuckoo more than doubles both decode speed (48 vs. 23 tok/s) and prompt speed (174 vs. 82 tok/s) over 4-bit, while the Apple Metal GPU engine reaches 491 tok/s prompt processing in 2.6 GB of GPU memory.
+1. **Smaller footprint on disk and in RAM.** Cuckoo reduces disk size 3.7x against 16-bit (2.51 GB vs. 9.32 GB) and cuts peak pure-CPU memory at 8K context 4.3x on Intel Xeon (3.0 GB vs. 12.8 GB) and 4.0x on 8-core ARM64, staying at 3.6 GB even at a full 32K window.
+2. **Higher pure-CPU decode and mobile Metal throughput.** On 2-core Intel Xeon 8488C with AVX-512 VNNI, Cuckoo decodes up to 2.2x faster than 4-bit and 7.7x faster than 16-bit, reaching 8.1 to 11.0 tok/s across code, 8K context, and math. On 4-core AMD EPYC 7B12 with AVX2, decoding reaches 13.7 to 17.9 tok/s on code and 19.8 tok/s on math, outpacing 4-bit by up to 1.8x. On 8 ARM64 cores with the exact same prompt, Cuckoo more than doubles both decode speed (48 vs. 23 tok/s) and prompt speed (174 vs. 82 tok/s) over 4-bit, while the Apple Metal GPU engine reaches 491 tok/s prompt processing in 2.6 GB of GPU memory.
 3. **Preserved next-token probabilities.** On a 56-chunk logit beacon (14,312 tokens), perplexity shifts by only +0.019 relative to 16-bit (3.050 vs. 3.032) with 95.2% top-1 token agreement, while premature `</think>` bias at reasoning forks drops 21x.
 4. **Parity on full-split 32K benchmarks.** Across 1,028 problems in four canonical suites with a 32,768-token ceiling and no thinking truncation, Cuckoo averages 69.8% against the 68.5% 16-bit reference, with zero duplicate `</think>` tags across all 1,270 evaluated traces.
 
@@ -78,17 +78,17 @@ Across four canonical public splits totaling 1,028 problems, Cuckoo matches or e
 
 ## 4. Pure-CPU Memory and Speed on x86_64 and ARM64
 
-Because 24 of 32 layers maintain a fixed 53 MB recurrent state and only 8 layers allocate an 8-bit attention cache at 17 KB per token, peak memory stays close to the weight file size on both architectures. At 8,192 tokens, Cuckoo runs in 2.9 GB on Intel Xeon and 3.0 GB on ARM64, shrinking peak RAM by 3.3x to 4.0x compared with 16-bit and by 1.6x to 2.0x compared with standard 4-bit.
+Because 24 of 32 layers maintain a fixed 53 MB recurrent state and only 8 layers allocate an 8-bit attention cache at 17 KB per token, peak memory stays close to the weight file size on both architectures. At 8,192 tokens, Cuckoo runs in 3.0 GB on both Intel Xeon x86 and ARM64, shrinking peak RAM by 4.0x to 4.3x compared with 16-bit (12.1 – 12.8 GB) and by 2.0x to 2.1x compared with standard 4-bit (6.1 – 6.2 GB).
 
 ![Runtime Memory on Pure CPU](../cards/02_memory_cpu_en.png)
 
-*Figure 3. Weight size on disk and peak process RAM at 8,192-token context without GPU on 4-core Intel Xeon x86_64 and 8-core ARM64.*
+*Figure 3. Weight size on disk and peak process RAM at 8,192-token context without GPU on Intel Xeon x86_64 and 8-core ARM64.*
 
-On a 4-core Intel Xeon 2.2 GHz processor (AVX2, no GPU), branchless unsigned AVX2 integer dot products paired with bit-exact speculative drafting reach 10.9 tok/s on code and 11.9 tok/s on math, scaling up to 13.2 – 14.8 tok/s across 8 threads. Against PyTorch's fastest native Intel MKL FP32 path, Cuckoo decodes 4.5x faster (10.9 vs. 2.4 tok/s) and processes prompts 1.5x faster (27.2 vs. 18.5 tok/s), while beating 4-bit by 26% on decode (10.9 vs. 8.7 tok/s) and edging it out on prompt prefill (27.2 vs. 26.4 tok/s).
+On an Intel Xeon Platinum 8488C host with two physical cores and AVX-512 VNNI, 512-bit integer kernels with 4-row batched verification for the embedded draft module reach 8.1 tok/s on code, 10.0 tok/s at an 8K context, and 11.0 tok/s on math. That delivers 1.7x to 2.2x higher decode speed than 4-bit and 5.7x to 7.7x over 16-bit while matching single-token greedy output bit-for-bit. Prompt prefill stays flat at 24.7 to 26.7 tok/s from 50 to 7,346 tokens with 100% 2-hop needle recall, gaining 48% over the non-VNNI AVX2 path at 18.1 tok/s; on AMX-equipped Xeon cores, repacked 4-bit GEMM and oneDNN AMX BF16 remain faster on pure prefill. On a 4-core AMD EPYC 7B12 AVX2 host, Cuckoo reaches 13.7 to 14.1 tok/s on code, 15.1 to 17.9 tok/s at 8K context, and 19.8 tok/s on math, outpacing 4-bit by up to 1.8x while keeping 8K prefill flat at 37.4 to 40.1 tok/s in 3.0 GB RAM instead of 4.7 GB.
 
-![Pure-CPU Speed on Intel Xeon x86_64 AVX2](../cards/03_speed_cpu_x86_en.png)
+![Pure-CPU Decode Speed on Intel Xeon x86_64 AVX-512 VNNI](../cards/03_speed_cpu_x86_en.png)
 
-*Figure 4. Pure-CPU decode and prompt prefill throughput on a 4-core Intel Xeon 2.2 GHz AVX2 host without GPU.*
+*Figure 4. Pure-CPU decode throughput with bit-exact embedded MTP on Intel Xeon Platinum 8488C (2 cores, AVX-512 VNNI, 0% GPU).*
 
 On 8 ARM64 cores with Metal GPU disabled (0% GPU) and on the exact same 51-token prompt for all three builds, direct INT8 dot-product kernels with bit-exact speculative drafting double both generation (48 vs. 23 tok/s) and prompt processing (174 vs. 82 tok/s) over 4-bit, while beating 16-bit by 7.5x on decode and 33.5x on prompt processing.
 
@@ -100,12 +100,16 @@ On 8 ARM64 cores with Metal GPU disabled (0% GPU) and on the exact same 51-token
 
 | Pure-CPU Platform | 16-bit, tok/s ↑ | 4-bit, tok/s ↑ | **Cuckoo, tok/s ↑** |
 | :--- | :---: | :---: | :---: |
-| Xeon AVX2 (4 cores) Decode | 2.4 | 8.7 | **10.9** |
-| Xeon AVX2 (4 cores) Prefill | 18.5 | 26.4 | **27.2** |
+| Xeon 8488C (2 cores) Code Decode | 1.4 | 4.9 | **8.1** |
+| Xeon 8488C (2 cores) 8K Decode | 1.3 | 4.7 | **10.0** |
+| Xeon 8488C (2 cores) Math Decode | 1.4 | 4.9 | **11.0** |
+| Xeon 8488C (2 cores) 8K Prefill | 53.3 | 43.4 | **26.7** |
+| EPYC 7B12 (4 cores) 8K Decode | n/a | 11.5 | **15.1** |
+| EPYC 7B12 (4 cores) Math Decode | n/a | 11.5 | **19.8** |
 | ARM64 NEON (8 cores) Decode | 6.4 | 22.6 | **47.5** |
 | ARM64 NEON (8 cores) Prefill | 5.2 | 81.6 | **174.1** |
 
-*Equal-prompt pure-CPU summary on the C11 task (`T = 0`, 0% GPU; Xeon 16-bit speed uses fast Intel MKL FP32 BLAS, while BF16 runs at 0.5 tok/s decode and 3.6 tok/s prefill). In thinking mode on math, Cuckoo reaches 11.9 tok/s on 4-core Xeon (12.0 tok/s on 8 threads) and 61.6 tok/s on 8-core ARM64.*
+*Pure-CPU summary (`T = 0`, 0% GPU). On Xeon 8488C, 16-bit uses Sapphire Rapids oneDNN BF16/AMX; on 8-thread EPYC 7B12, Cuckoo reaches 17.9 tok/s at 8K context and 40.1 tok/s 8K prefill (vs. 10.8 and 41.8 tok/s in 4-bit). In thinking mode on math, Cuckoo reaches 61.6 tok/s on 8-core ARM64. Certificates live in `benchmarks/xeon8488c_avx512_3way_verified.json`, `benchmarks/epyc_4core_avx2_v12_verified.json`, and `benchmarks/arm64_cpu_1k_32k_verified.json`.*
 
 ### Long-Context Pure-CPU Scaling from 1K to 32K (8-Core ARM64, 0% GPU)
 
@@ -119,7 +123,7 @@ With hyperbolic indexing active, prompt processing stays flat between 158 and 17
 | 16,384 | 170 | 37 | 3.3 |
 | 32,768 | 169 | 38 | 3.6 |
 
-*8-core ARM64 CPU with Metal disabled (0% GPU). A 2-hop hidden vault-code retrieval test (847291) passed at every point from 1,024 to 32,768 tokens on ARM64 and at 1K and 4K on Linux Intel Xeon AVX2 (`benchmarks/arm64_cpu_1k_32k_verified.json`, `benchmarks/xeon_x86_cpu_3way_verified.json`).*
+*8-core ARM64 CPU with Metal disabled (0% GPU). A 2-hop hidden vault-code retrieval test passed 100% at every point from 1,024 to 32,768 tokens on ARM64 and across 512, 1K, 4K, and 8K on both Linux Intel Xeon 8488C AVX-512 VNNI and AMD EPYC 7B12 AVX2 (`benchmarks/arm64_cpu_1k_32k_verified.json`, `benchmarks/xeon8488c_avx512_3way_verified.json`, `benchmarks/epyc_4core_avx2_v12_verified.json`).*
 
 ---
 

@@ -352,13 +352,25 @@ struct KVLayerQ8 {
         const int nb = hd_val / 64;
         constexpr float INV_127 = 1.0f / 127.0f;
         dst[0].scale = 0.0f;
+#if defined(CUCKOO_X86_VNNI)
+        dst[0].sum_x = 0;
+        dst[0].bias_sc = 0.0f;
+#endif
         for (int b = 1; b < nb; ++b) {
-#if defined(CUCKOO_SIMD_AVX2)
+#if defined(CUCKOO_X86_VNNI)
+            int32_t sx = 0;
+            float amax = quantize_block64_lin_simd(q + b * 64, dst[b].q, nullptr, &sx);
+            float sc = (amax > 1e-8f) ? (amax * INV_127) : 0.0f;
+            dst[b].scale = sc;
+            dst[b].sum_x = sx;
+            dst[b].bias_sc = sc * 128.0f * float(sx);
+#elif defined(CUCKOO_SIMD_AVX2)
             float amax = quantize_block64_lin_simd(q + b * 64, dst[b].q, dst[b].aq);
+            dst[b].scale = (amax > 1e-8f) ? (amax * INV_127) : 0.0f;
 #else
             float amax = quantize_block64_lin_simd(q + b * 64, dst[b].q, nullptr);
-#endif
             dst[b].scale = (amax > 1e-8f) ? (amax * INV_127) : 0.0f;
+#endif
         }
     }
 
@@ -1836,15 +1848,36 @@ public:
         if (!mtp.present || M <= 0) return;
         const int D = arch.hidden_size;
         ensure_mtp_batch(M);
-        for (int m = 0; m < M; ++m) {
-            float *dst = mtp_fc_in.data() + size_t(m) * (2 * D);
-            dequant_row(embed_tokens, next_toks[m], mtp_fin.data(), qt);
-            rms_norm_unit(mtp_fin.data(), dst, D, arch.rms_eps);
-            rms_norm_unit(prev_h + size_t(m) * D, dst + D, D, arch.rms_eps);
+        if (M >= 16 && pool && pool->num_threads() > 1) {
+            pool->parallel_for(M, [&](int m0, int m1, int) {
+                thread_local std::vector<float> tl_fin;
+                if (int(tl_fin.size()) < D) tl_fin.resize(size_t(D));
+                for (int m = m0; m < m1; ++m) {
+                    float *dst = mtp_fc_in.data() + size_t(m) * (2 * D);
+                    dequant_row(embed_tokens, next_toks[m], tl_fin.data(), qt);
+                    rms_norm_unit(tl_fin.data(), dst, D, arch.rms_eps);
+                    rms_norm_unit(prev_h + size_t(m) * D, dst + D, D, arch.rms_eps);
+                }
+            });
+        } else {
+            for (int m = 0; m < M; ++m) {
+                float *dst = mtp_fc_in.data() + size_t(m) * (2 * D);
+                dequant_row(embed_tokens, next_toks[m], mtp_fin.data(), qt);
+                rms_norm_unit(mtp_fin.data(), dst, D, arch.rms_eps);
+                rms_norm_unit(prev_h + size_t(m) * D, dst + D, D, arch.rms_eps);
+            }
         }
         linear_forward(mtp.fc, mtp_fc_in.data(), mtp_u.data(), M, qt, *pool);
-        for (int m = 0; m < M; ++m) {
-            rms_norm_unit(mtp_u.data() + size_t(m) * D, mtp_x.data() + size_t(m) * D, D, arch.rms_eps);
+        if (M >= 16 && pool && pool->num_threads() > 1) {
+            pool->parallel_for(M, [&](int m0, int m1, int) {
+                for (int m = m0; m < m1; ++m) {
+                    rms_norm_unit(mtp_u.data() + size_t(m) * D, mtp_x.data() + size_t(m) * D, D, arch.rms_eps);
+                }
+            });
+        } else {
+            for (int m = 0; m < M; ++m) {
+                rms_norm_unit(mtp_u.data() + size_t(m) * D, mtp_x.data() + size_t(m) * D, D, arch.rms_eps);
+            }
         }
         Q4ProjTarget kv_t[2] = { {&mtp.layer.wk, mtp_k.data()}, {&mtp.layer.wv, mtp_v.data()} };
         linear_multi_q4_forward(kv_t, 2, mtp_x.data(), M, qt, *pool);
@@ -1902,9 +1935,15 @@ public:
         // scale confidence gating with thread count so MTP always outperforms M=1 without wasted verify batches!
         const bool low_t_avx2 = (pool && pool->num_threads() <= 2);
         const bool mid_t_avx2 = !low_t_avx2;
+        const bool mid_t_vnni = false;
+#elif defined(CUCKOO_SIMD_AVX2)
+        const bool low_t_avx2 = false;
+        const bool mid_t_avx2 = false;
+        const bool mid_t_vnni = (!pool || pool->num_threads() <= 8);
 #else
         const bool low_t_avx2 = false;
         const bool mid_t_avx2 = false;
+        const bool mid_t_vnni = false;
 #endif
         const int K_eff = low_t_avx2 ? std::min(K_draft, 2)
                         : (mid_t_avx2 ? std::min(K_draft, 3) : K_draft);
@@ -2190,7 +2229,7 @@ public:
                     else if (v > second_v) { second_v = v; }
                 }
                 float margin = best_v - second_v;
-                if (step_d == 0 && margin < (low_t_avx2 ? 1.60f : (mid_t_avx2 ? 1.15f : 0.0f))) break;
+                if (step_d == 0 && margin < (low_t_avx2 ? 1.60f : (mid_t_avx2 ? 0.55f : (mid_t_vnni ? 0.35f : 0.0f)))) break;
                 out_draft_ids.push_back(best_id);
                 out_q_dists.push_back({{best_id, 1.0f}});
                 tok_cur = best_id;
@@ -2199,8 +2238,8 @@ public:
                     draft_seen_extra.push_back(best_id);
                 }
                 // Confidence-gated early stop: skip low-confidence speculative steps & shrink verify batch M!
-                const float m0_gate = low_t_avx2 ? 2.10f : (mid_t_avx2 ? 1.45f : 0.45f);
-                const float m1_gate = low_t_avx2 ? 2.40f : (mid_t_avx2 ? 1.85f : 0.70f);
+                const float m0_gate = low_t_avx2 ? 2.10f : (mid_t_avx2 ? 1.05f : (mid_t_vnni ? 0.80f : 0.45f));
+                const float m1_gate = low_t_avx2 ? 2.40f : (mid_t_avx2 ? 1.45f : (mid_t_vnni ? 1.15f : 0.70f));
                 if ((step_d == 0 && margin < m0_gate) || (step_d >= 1 && margin < m1_gate)) break;
             } else {
                 auto dist = build_sparse_dist_indexed(
