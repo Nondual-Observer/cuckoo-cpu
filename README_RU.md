@@ -1,4 +1,4 @@
-# Cuckoo CPU (Qwen3.5-4B · процессорный движок 2,51 ГБ без GPU)
+# Cuckoo CPU & Mobile Metal (Qwen3.5-4B · движок 2,51 ГБ для CPU, iPhone, iPad и Mac)
 
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
 
@@ -10,7 +10,7 @@
 > **Лицензия:** Cuckoo Non-Commercial Research License v1.0 ([LICENSE](LICENSE)). **No patent license is granted for commercial use.**  
 > **Патентные заявки РФ (ФИПС):** № 2026137954, № 2026137952, № 2026138012, № 2026138010, № 2026138007, № 2026138397.
 
-Cuckoo CPU объединяет автономный встраиваемый процессорный движок на C++17 с чистым C11 ABI для Qwen3.5-4B и единый контейнер весов `qwen35-Cuckoo-cpu-mini.sph` объёмом 2,51 ГБ (на 507 МБ меньше стандартного 3,01 ГБ Q4_K_M GGUF при встроенном внутрь модуле спекулятивного драфта MTP). Работает напрямую на процессорах Windows 11, Linux и macOS без Python, CUDA и внешних динамических библиотек. Подробный разбор архитектуры, рентгена весов и двухконтурной защиты от петель приведён в [релизной статье](article/ARTICLE_RU.md).
+Cuckoo объединяет автономный встраиваемый процессорный движок на C++17 с чистым C11 интерфейсом (Windows 11, Linux и macOS x86_64 AVX2 и ARM64 NEON SDOT) и нативный Swift-пакет для Apple Metal GPU под iPhone, iPad (iOS 17+) и Mac (macOS 14+), работающие с одним и тем же контейнером весов `qwen35-Cuckoo-cpu-mini.sph` объёмом 2,51 ГБ (на 507 МБ меньше стандартного 3,01 ГБ Q4_K_M GGUF при встроенном внутрь модуле спекулятивного драфта MTP). Подробный разбор архитектуры, рентгена весов и двухконтурной защиты от петель приведён в [релизной статье](article/ARTICLE_RU.md).
 
 ![Спецификации модели: Qwen3.5-4B Cuckoo CPU](cards/01_specs_ru.png)
 
@@ -29,6 +29,8 @@ Cuckoo CPU объединяет автономный встраиваемый п
 ![Скорость чистого CPU на 8 ядрах ARM64 NEON SDOT](cards/03b_speed_cpu_arm_ru.png)
 
 *Зачем нужна ARM64 CPU сборка и откуда такой разрыв: наш C++17 ARM64 движок ориентирован на ARM-серверы без видеокарт (AWS Graviton, Ampere), платы уровня Raspberry Pi 5, мобильные устройства и ноутбуки Windows-on-ARM, используя процессор Apple M1 Max строго как 8-ядерный стенд ARM64 с отключённым Metal (0% GPU). Архитектура ARM64 даёт 32 векторных регистра и одноинструкционное 8-битное скалярное произведение SDOT (`vdotq_s32`), обгоняя распаковку в Apple Accelerate FP32 BLAS на 39,4%, тогда как PyTorch CPU не имеет аппаратных матричных инструкций BF16 на M1.*
+
+- **Мобильный и настольный Apple Metal GPU (`apple_metal/`, iOS 17+ и macOS 14+):** 18 кастомных ядер Metal GPU v3 (выровненное 128-байтное матрично-векторное умножение Q4_LUT16, аппаратные матричные плитки, объединённый FlashAttn256, строгий 32-битный GatedDeltaNet на 24 слоях, предвыделенный буфер KV и спекулятивный MTP + Lookup) загружают тот же файл 2,51 ГБ за 1,75 с при пике памяти GPU 2,58 ГБ (общий объём процесса 2,79 ГБ, свободно помещается на iPhone с 8 ГБ ОЗУ). Скорость чтения контекста достигает 491,0 ток/с (461,8 ток/с на длине 4 567 токенов при 100% точности поиска факта, в 2,9 раза быстрее 8 ядер CPU), генерация держит от 30,5 до 37,3 ток/с при 78,2% принятых драфтов MTP. Автономные тесты ядер без скачивания весов (`cuckoo-metal --self-test`) проходят на полосе 495,8 ГБ/с, а код чисто собирается под целевую архитектуру iOS arm64.
 
 - **Полные выборки 32 768 токенов (0% искусственных обрезок мысли):** на 1 270 задачах полных публичных сплитов при потолке 32 768 токенов Cuckoo набирает 91,00% на MATH-500, 68,69% на GPQA Diamond, 56,33% strict (59,00% loose) на IFBench-300, 89,63% на HumanEval-164 и 63,33% на AIME 2025 (среднее по 4 сплитам 69,84% против 68,45% у 16-bit), при 0 повторных тегах `</think>` и 0 петель на слепом стресс-тесте из 15 задач.
 
@@ -79,7 +81,27 @@ huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU   qwen35-Cuc
 python3 eval.py --model ./weights/qwen35-Cuckoo-cpu-mini.sph --tokenizer ./weights/tokenizer.json   --binary /tmp/cuckoo_build/cuckoo --dataset ./prompts.jsonl --out ./traces_32k.jsonl --threads 8
 ```
 
+### Мобильный и настольный Apple Metal GPU для iOS 17+ (iPhone / iPad) и macOS 14+ (`apple_metal/`)
+
+Подключите папку `apple_metal/` как Swift Package в Xcode (`File -> Add Package Dependencies...`) для приложений iOS 17+ и macOS 14+ (на iPhone с 8 ГБ ОЗУ включите право `com.apple.developer.kernel.increased-memory-limit`), либо соберите автономный macOS CLI и прогоните тесты ядер без весов из терминала:
+
+```bash
+# Сборка Release Metal CLI и проверка всех 6 групп Metal-ядер без скачивания файла 2,51 ГБ
+cd apple_metal
+xcodebuild -scheme cuckoo-metal -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath /tmp/cuckoo_metal_dd build
+/tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal --self-test
+
+# Запуск генерации на Apple Metal GPU на том же контейнере весов 2,51 ГБ
+/tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal \
+  -m ../weights/qwen35-Cuckoo-cpu-mini.sph -k ../weights/tokenizer.json \
+  -n 256 -p "Write a lock-free SPSC ring buffer in pure C11 stdatomic.h."
+```
+
+Подробная инструкция интеграции в iPhone и SwiftUI приведена в [apple_metal/README.md](apple_metal/README.md).
+
 ## Структура репозитория
+
+- `apple_metal/`: автономный Swift-пакет (библиотека `Cuckoo4BMetal`, утилита `cuckoo-metal` и автономные тесты ядер `XCTest`) для iPhone, iPad (iOS 17+) и Apple Silicon macOS Metal GPU.
 
 - `article/`: основная релизная статья ([RU](article/ARTICLE_RU.md), [EN](article/ARTICLE_EN.md)).
 - `include/`: чистый C11 заголовок встраивания (`cuckoo_api.h`).

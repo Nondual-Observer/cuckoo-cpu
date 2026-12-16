@@ -1,4 +1,4 @@
-# Cuckoo CPU (Qwen3.5-4B · 2.51 GB Pure-CPU Engine)
+# Cuckoo CPU & Mobile Metal (Qwen3.5-4B · 2.51 GB Engine for CPU, iPhone, iPad & Mac)
 
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&logoColor=000)](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
 
@@ -10,7 +10,7 @@
 > **License:** Cuckoo Non-Commercial Research License v1.0 ([LICENSE](LICENSE)). **No patent license is granted for commercial use.**  
 > **Patent Pending (FIPS, RU):** No. 2026137954, No. 2026137952, No. 2026138012, No. 2026138010, No. 2026138007, No. 2026138397.
 
-Cuckoo CPU is a standalone, zero-dependency C++17 and pure-C11 embeddable CPU inference engine for Qwen3.5-4B paired with a single 2.51 GB container `qwen35-Cuckoo-cpu-mini.sph` (507 MB smaller than standard 3.01 GB Q4_K_M GGUF while embedding the native Multi-Token Prediction draft module inside). Built for Windows 11, Linux, and macOS processors without Python, CUDA, or external shared libraries. Full architectural forensics, two-contour loop de-resonance, and protocols are detailed in the [release article](article/ARTICLE_EN.md).
+Cuckoo combines a standalone, zero-dependency C++17 and pure-C11 embeddable CPU engine (Windows 11, Linux, macOS x86_64 AVX2 and ARM64 NEON SDOT) with a native Swift Package for Apple Metal GPU on iPhone, iPad (iOS 17+), and Mac (macOS 14+), both running the exact same single 2.51 GB container `qwen35-Cuckoo-cpu-mini.sph` (507 MB smaller than standard 3.01 GB Q4_K_M GGUF while embedding the native Multi-Token Prediction draft module inside). Full architectural forensics, two-contour loop de-resonance, and protocols are detailed in the [release article](article/ARTICLE_EN.md).
 
 ![Model Specifications: Qwen3.5-4B Cuckoo CPU](cards/01_specs_en.png)
 
@@ -29,6 +29,8 @@ Cuckoo CPU is a standalone, zero-dependency C++17 and pure-C11 embeddable CPU in
 ![Pure-CPU Speed on 8-Core ARM64 NEON with SDOT](cards/03b_speed_cpu_arm_en.png)
 
 *Why ARM64 CPU matters and why the gap is so wide: our C++17 ARM64 engine targets GPU-less ARM cloud servers (AWS Graviton, Ampere), edge boards like Raspberry Pi 5, smartphones, and Windows-on-ARM laptops, using Apple M1 Max strictly as an 8-core ARM64 CPU stand with Metal disabled (0% GPU). ARM64 offers 32 vector registers and native single-instruction INT8 dot products (`vdotq_s32` SDOT), beating Apple Accelerate FP32 BLAS unpacking by +39.4% while PyTorch CPU lacks native BF16 matrix instructions on M1.*
+
+- **Mobile & Desktop Apple Metal GPU (`apple_metal/`, iOS 17+ & macOS 14+):** 18 custom Metal GPU v3 kernels (128-byte coalesced Q4_LUT16 GEMV, hardware `simdgroup_matrix` Tensor-Core GEMM, fused GQA FlashAttn256, strict FP32 24-layer GatedDeltaNet, pre-allocated Slab-KV, and speculative MTP + Lookup) stream-load the same 2.51 GB container in 1.75 s at 2.58 GB peak Metal memory (2.79 GB total footprint, fitting inside 8 GB RAM iPhones), reaching 491.0 tok/s prefill (461.8 tok/s at 4,567 tokens with 100% NIAH recall, 2.9x faster than 8-core ARM64 CPU) and 30.5 to 37.3 tok/s decode with 78.2% MTP acceptance. Weight-free kernel unit tests (`cuckoo-metal --self-test`) pass on Apple Silicon at 495.8 GB/s effective Q4 GEMV bandwidth and compile cleanly for iOS arm64.
 
 - **Full-Split 32,768-Token Benchmarks (0% Artificial Thinking Cutoffs):** across 1,270 full-split problems at a 32,768-token ceiling, Cuckoo scores 91.00% on MATH-500, 68.69% on GPQA Diamond, 56.33% strict (59.00% loose) on IFBench-300, 89.63% on HumanEval-164, and 63.33% on AIME 2025 (69.84% 4-split mean vs. 68.45% 16-bit reference), with 0 duplicate `</think>` tags and 0 loops on the 15-task blind 32K holdout test.
 
@@ -94,7 +96,27 @@ cuckoo_generate(eng, "Spawn guard_01 at (12.5, 0, -4)", 0, &gp, my_stream_cb, NU
 cuckoo_free(eng);
 ```
 
+### Native Apple Metal GPU for iOS 17+ (iPhone / iPad) and macOS 14+ (`apple_metal/`)
+
+Add `apple_metal/` as a Swift Package in Xcode (`File -> Add Package Dependencies...`) for iOS 17+ / macOS 14+ apps (enable `com.apple.developer.kernel.increased-memory-limit` on 8 GB RAM iPhones), or build and verify the standalone macOS Apple Silicon CLI and weight-free GPU kernel tests from the terminal:
+
+```bash
+# Build Release Metal CLI & verify all 6 custom Metal GPU kernel suites (no 2.51 GB .sph needed)
+cd apple_metal
+xcodebuild -scheme cuckoo-metal -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath /tmp/cuckoo_metal_dd build
+/tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal --self-test
+
+# Run inference on Apple Metal GPU using the exact same 2.51 GB .sph container
+/tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal \
+  -m ../weights/qwen35-Cuckoo-cpu-mini.sph -k ../weights/tokenizer.json \
+  -n 256 -p "Write a lock-free SPSC ring buffer in pure C11 stdatomic.h."
+```
+
+See [apple_metal/README.md](apple_metal/README.md) for SwiftUI streaming integration and iOS deployment notes.
+
 ## Repository Layout
+
+- `apple_metal/`: standalone Swift Package (`Cuckoo4BMetal` library + `cuckoo-metal` CLI + weight-free GPU `XCTest` suite) for iPhone, iPad (iOS 17+), and macOS Apple Silicon Metal GPU.
 
 - `article/`: main release article ([EN](article/ARTICLE_EN.md), [RU](article/ARTICLE_RU.md)).
 - `include/`: pure-C11 embeddable header (`cuckoo_api.h`).

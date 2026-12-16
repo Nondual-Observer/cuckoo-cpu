@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use Cuckoo CPU (qwen35-Cuckoo-cpu), its CAT(0) 1-Pole Q8 engine, or benchmark results, please cite this release."
 type: software
-title: "Cuckoo CPU (Qwen/Qwen3.5-4B): Standalone Zero-Dependency C++17/C11 CPU Inference Engine with Sublinear CAT(0) 1-Pole Q8 Long-Context Attention"
+title: "Cuckoo CPU & Mobile Metal (Qwen/Qwen3.5-4B): Standalone C++17/C11 CPU Engine and iOS/macOS Apple Metal GPU Runtime for a Single 2.51 GB Container"
 authors:
   - family-names: "Zhuk"
     given-names: "Igor M."
     orcid: "https://orcid.org/0009-0003-1670-8388"
 version: "1.0.0"
-date-released: "2026-12-13"
+date-released: "2026-12-16"
 repository-code: "https://github.com/Nondual-Observer/cuckoo-cpu"
 url: "https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU"
 # Released under Cuckoo Non-Commercial Research License v1.0 ("No patent license is granted for commercial use.")

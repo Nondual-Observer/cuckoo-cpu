@@ -3,8 +3,8 @@ Copyright (c) 2026 Igor M. Zhuk (Nondual-Observer, ORCID: 0009-0003-1670-8388). 
 
 1. Definitions
 "Licensor" means Igor M. Zhuk (Nondual-Observer), the copyright and patent rights holder.
-"Work" means the Cuckoo CPU (qwen35-Cuckoo-cpu) inference engine, source code, header files,
-binary container specification (SPH4CPU / .sph), quantization and weight-space methods,
+"Work" means the Cuckoo CPU and Apple Metal GPU (qwen35-Cuckoo-cpu / Cuckoo4BMetal) inference engines, source code, header files,
+Swift/Metal packages, binary container specification (SPH4CPU / .sph), quantization and weight-space methods,
 CAT(0) hyperbolic block-indexing KV-cache and prefill algorithms, compiled binaries,
 benchmarks, documentation, and associated compressed/modified model weights (including
 qwen35-Cuckoo-cpu-mini.sph and any derivatives thereof).
@@ -33,7 +33,7 @@ RU Appl. Nos. 2026137954 (filed 2026-12-04), 2026137952 (filed 2026-12-04),
 2026138007 (filed 2026-12-06), and 2026138397 (filed 2026-12-08)), and inventions embodied in or practiced by the Work
 (including its runtime algorithms, two-contour geometric hybrid KV and linear-attention
 de-resonance, CAT(0) hyperbolic KV-cache indexing, spherical quantization
-and weight-space representations, SIMD kernels, and binary container formats) are expressly
+and weight-space representations, SIMD and Metal GPU kernels, and binary container formats) are expressly
 reserved by Licensor. Nothing in this License shall be construed as granting, by implication,
 estoppel, exhaustion, or otherwise, any license or right under any patent of Licensor for any
 Commercial Use, or to make, have made, use, sell, offer for sale, host, or import the Work

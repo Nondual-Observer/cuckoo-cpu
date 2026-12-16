@@ -1,5 +1,5 @@
 {
-  "sph_path": "/Volumes/2tb!/Qwen35_4B_Cuckoo_CPU_Lab/weights/qwen35-Cuckoo-cpu-mini.sph",
+  "sph_path": "qwen35-Cuckoo-cpu-mini.sph",
   "sph_bytes": 2506083968,
   "arm64_threads": {
     "t1": {

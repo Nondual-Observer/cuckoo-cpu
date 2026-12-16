@@ -1,4 +1,6 @@
 build/
+apple_metal/.build/
+apple_metal/.swiftpm/
 *.sph
 *.exe
 *.dll
@@ -7,6 +9,7 @@ build/
 *.so
 *.a
 *.o
+*.profraw
 .DS_Store
 ._*
 **/._*

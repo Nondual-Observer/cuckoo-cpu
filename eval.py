@@ -162,7 +162,8 @@ def suite_niah_32k(args: argparse.Namespace) -> int:
 
 
 def suite_jsonl(args: argparse.Namespace) -> int:
-    assert args.tasks and args.tasks.exists(), "Provide --tasks <path.jsonl>"
+    if not (args.tasks and args.tasks.exists()):
+        raise ValueError("Provide --tasks <path.jsonl>")
     out_p = args.out or Path("eval_outputs_32k.jsonl")
     tasks = [json.loads(ln) for ln in args.tasks.read_text(encoding="utf-8").splitlines() if ln.strip()]
     out_p.parent.mkdir(parents=True, exist_ok=True)

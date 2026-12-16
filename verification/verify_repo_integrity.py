@@ -18,6 +18,11 @@ REPO = Path(__file__).resolve().parent.parent
 SUMS = REPO / "SHA256SUMS.txt"
 
 
+def _require(cond: bool, msg: str) -> None:
+    if not cond:
+        raise RuntimeError(msg)
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with p.open("rb") as f:
@@ -27,7 +32,7 @@ def sha256_file(p: Path) -> str:
 
 
 def main() -> None:
-    assert SUMS.exists(), "Missing SHA256SUMS.txt"
+    _require(SUMS.exists(), "Missing SHA256SUMS.txt")
     expected_map = {}
     for line in SUMS.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -40,23 +45,24 @@ def main() -> None:
     checked = 0
     for rel, expected in sorted(expected_map.items()):
         p = REPO / rel
-        assert p.exists(), f"Missing file in SHA256SUMS.txt: {rel}"
+        _require(p.exists(), f"Missing file in SHA256SUMS.txt: {rel}")
         got = sha256_file(p)
-        assert got == expected, f"SHA-256 mismatch for {rel}: expected {expected}, got {got}"
+        _require(got == expected, f"SHA-256 mismatch for {rel}: expected {expected}, got {got}")
         checked += 1
 
     for p in sorted(REPO.rglob("*")):
         if ".git" in p.parts:
             continue
         if p.is_dir():
-            assert p.name != "__pycache__", f"Found __pycache__: {p.relative_to(REPO)}"
+            _require(p.name != "__pycache__", f"Found __pycache__: {p.relative_to(REPO)}")
+            _require(p.name not in (".build", ".swiftpm"), f"Found build cache dir: {p.relative_to(REPO)}")
             continue
-        assert not p.name.startswith("._"), f"Found AppleDouble junk: {p.relative_to(REPO)}"
-        assert p.name != ".DS_Store", f"Found .DS_Store: {p.relative_to(REPO)}"
-        assert p.stat().st_size < 100 * 1024 * 1024, f"File exceeds 100 MB: {p.relative_to(REPO)}"
+        _require(not p.name.startswith("._"), f"Found AppleDouble junk: {p.relative_to(REPO)}")
+        _require(p.name != ".DS_Store", f"Found .DS_Store: {p.relative_to(REPO)}")
+        _require(p.stat().st_size < 100 * 1024 * 1024, f"File exceeds 100 MB: {p.relative_to(REPO)}")
         rel = str(p.relative_to(REPO))
         if rel != "SHA256SUMS.txt":
-            assert rel in expected_map, f"Unlisted file not in SHA256SUMS.txt: {rel}"
+            _require(rel in expected_map, f"Unlisted file not in SHA256SUMS.txt: {rel}")
 
     # 2. Verify zero host path / internal leaks across all files, and zero em/en-dashes in docs
     host_prefix = "/" + "Users/"
@@ -76,12 +82,14 @@ def main() -> None:
         rel = str(p.relative_to(REPO))
         text_checked += 1
         if p.name != "verify_repo_integrity.py":
-            assert host_prefix not in txt, f"Host path leak in {rel}"
-            assert vol_prefix not in txt, f"Volume path leak in {rel}"
-            assert not internal_re.search(txt), f"Internal marker leak in {rel}"
-            assert "@gmail.com" not in txt and "@yandex." not in txt, f"Email leak in {rel}"
+            _require(host_prefix not in txt, f"Host path leak in {rel}")
+            _require(vol_prefix not in txt, f"Volume path leak in {rel}")
+            _require(not internal_re.search(txt), f"Internal marker leak in {rel}")
+            _require("@gmail.com" not in txt and "@yandex." not in txt, f"Email leak in {rel}")
         if p.suffix in (".md", ".cff") or p.name == "LICENSE":
-            assert "\u2014" not in txt and "\u2013" not in txt, f"Em/en-dash found in {rel}"
+            _require("\u2014" not in txt, f"Em-dash found in {rel}")
+            bad_en = re.search(r"(?<!\d )\u2013|\u2013(?! \d)", txt)
+            _require(bad_en is None, f"En-dash outside numeric range found in {rel}")
         if p.suffix == ".md":
             md_checked += 1
             for m in link_re.finditer(txt):
@@ -92,14 +100,14 @@ def main() -> None:
                 if not target_path:
                     continue
                 resolved = (p.parent / target_path).resolve()
-                assert resolved.exists(), f"Broken relative link in {rel}: {target}"
+                _require(resolved.exists(), f"Broken relative link in {rel}: {target}")
 
     # 3. Verify LICENSE patent lock & CITATION URL consistency
     lic_txt = (REPO / "LICENSE").read_text(encoding="utf-8")
-    assert "No patent license is granted for commercial use." in lic_txt, "Missing patent reservation in LICENSE"
+    _require("No patent license is granted for commercial use." in lic_txt, "Missing patent reservation in LICENSE")
     cit_txt = (REPO / "CITATION.cff").read_text(encoding="utf-8")
-    assert "https://github.com/Nondual-Observer/cuckoo-cpu" in cit_txt, "CITATION.cff repo URL mismatch"
-    assert "https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU" in cit_txt, "CITATION.cff HF URL missing"
+    _require("https://github.com/Nondual-Observer/cuckoo-cpu" in cit_txt, "CITATION.cff repo URL mismatch")
+    _require("https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU" in cit_txt, "CITATION.cff HF URL missing")
 
     # 4. Validate JSON benchmarks and configs
     for jf in sorted(REPO.rglob("*.json")):
