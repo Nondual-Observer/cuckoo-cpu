@@ -76,9 +76,9 @@ cmake -S . -B /tmp/cuckoo_build -DCMAKE_BUILD_TYPE=Release
 cmake --build /tmp/cuckoo_build --config Release --parallel
 ctest --test-dir /tmp/cuckoo_build -C Release --output-on-failure
 
-# 2. Загрузка контейнера весов 2,51 ГБ и словаря с Hugging Face
+# 2. Загрузка контейнера весов 2,51 ГБ, словаря и конфига с Hugging Face
 huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU \
-  qwen35-Cuckoo-cpu-mini.sph tokenizer.json --local-dir ./weights
+  qwen35-Cuckoo-cpu-mini.sph tokenizer.json config.json --local-dir ./weights
 
 # 3. Прямой ответ без размышления или рассуждение на 32К
 /tmp/cuckoo_build/cuckoo -m ./weights/qwen35-Cuckoo-cpu-mini.sph -k ./weights/tokenizer.json -t 4 \

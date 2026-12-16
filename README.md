@@ -76,9 +76,9 @@ cmake -S . -B /tmp/cuckoo_build -DCMAKE_BUILD_TYPE=Release
 cmake --build /tmp/cuckoo_build --config Release --parallel
 ctest --test-dir /tmp/cuckoo_build -C Release --output-on-failure
 
-# 2. Download 2.51 GB weights and tokenizer from Hugging Face
+# 2. Download 2.51 GB weights, tokenizer, and config from Hugging Face
 huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU \
-  qwen35-Cuckoo-cpu-mini.sph tokenizer.json --local-dir ./weights
+  qwen35-Cuckoo-cpu-mini.sph tokenizer.json config.json --local-dir ./weights
 
 # 3. Direct answer mode or 32K thinking mode
 /tmp/cuckoo_build/cuckoo -m ./weights/qwen35-Cuckoo-cpu-mini.sph -k ./weights/tokenizer.json -t 4 \
