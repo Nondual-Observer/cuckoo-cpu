@@ -66,14 +66,43 @@ Cuckoo объединяет автономный процессорный дви
 
 На AIME 2026 сборка Cuckoo реже упирается в потолок при сопоставимой длине рассуждений; на 30 задачах разница в пару решений лежит в пределах разброса одного прогона. Замеры для оригинального 4-bit GGUF сейчас в процессе. Машиночитаемый сертификат единого грейдера лежит в [`benchmarks/identical_grader_32k_audit.json`](benchmarks/identical_grader_32k_audit.json).
 
-## Контейнер весов
+## Контейнеры весов и готовый бинарный пакет
 
 | Файл | Назначение | Точный размер | SHA-256 |
 | :--- | :--- | ---: | :--- |
-| `qwen35-Cuckoo-cpu-mini.sph` | Текстовые веса 4-bit/8-bit + встроенный MTP | 2,51 ГБ (2 506 083 968 байт) | `ae1add5a6a8df5ce07343937bfefb6bfd68a16ba08ced883d3956f70c26e0240` |
+| `qwen35-4b-cuckoo-v4-q5q6.sph` | Единый контейнер v4 5-bit/6-bit + встроенный MTP (Metal, CUDA, CPU) | 3,30 ГБ (3 300 123 584 байт) | `5139e11f0359d9086cf50b86049c2fdca3200d2b401eb8f3867933c3facb09ea` |
+| `qwen35-Cuckoo-cpu-mini.sph` | Компактные текстовые веса 4-bit/8-bit для CPU и iOS + встроенный MTP | 2,51 ГБ (2 506 083 968 байт) | `ae1add5a6a8df5ce07343937bfefb6bfd68a16ba08ced883d3956f70c26e0240` |
 | `tokenizer.json` | Стандартный BPE словарь Qwen3.5-4B | 12,81 МБ (12 807 982 байт) | `5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42` |
+| cuckoo-engine-bin-macos-arm64-metal.tar.gz | Готовый бинарный пакет macOS Apple Silicon (Metal + NEON) | 1,22 МБ (1 218 144 байт) | `176a3002e3e075f685266c7f9b559d5900d337b3df22b239378ef6cb25021fcb` |
+| cuckoo-engine-bin-linux-x86_64-cuda.tar.gz | Готовый бинарный пакет Linux x86_64 (NVIDIA CUDA + AVX2) | 8,35 МБ (8 352 848 байт) | `b34fdcbc53b25b6acc68acb7db515315c5f1f805ca9a46f73bb2d6982b62d486` |
+| cuckoo-engine-bin-linux-x86_64-cpu.tar.gz | Готовый бинарный пакет Linux x86_64 (чистый CPU AVX2) | 1,17 МБ (1 171 423 байт) | `aee308041b9266fab2791509e2771a25002aa7713bdfe4b12f62111c831c6127` |
 
 ## Сборка и быстрый старт
+
+### Готовый единый бинарный пакет (Apple Metal, NVIDIA CUDA, CPU и Python)
+
+```bash
+# 1. Загрузка единого контейнера v4, словаря и распаковка готового бинарного пакета
+huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU \
+  qwen35-4b-cuckoo-v4-q5q6.sph tokenizer.json --local-dir ./weights
+
+tar -xzf cuckoo-engine-bin-macos-arm64-metal.tar.gz
+
+# 2. Запуск рассуждений до 32К через cuckoo_llm (паспорт модели читается из .sph автоматически)
+./cuckoo-engine-bin-macos-arm64-metal/bin/cuckoo_llm \
+  --model ./weights/qwen35-4b-cuckoo-v4-q5q6.sph \
+  --tokenizer ./weights/tokenizer.json \
+  --backend auto --mtp on \
+  --prompt "Find all positive integers n such that n^2 + 19n + 92 is a square."
+
+# 3. Вызов из Python без внешних зависимостей (python/cuckoo_engine.py)
+python3 -c '
+import sys; sys.path.insert(0, "python")
+from cuckoo_engine import CuckooModel
+with CuckooModel("./weights/qwen35-4b-cuckoo-v4-q5q6.sph", lib_path="./cuckoo-engine-bin-macos-arm64-metal/lib/libsph_shared.dylib") as m:
+    print("Архитектура:", m.arch_id, "| Потолок паспорта:", m.passport.max_new_tokens)
+'
+```
 
 ### Автономный процессорный движок C++17 / C11 (Windows 11, Linux, macOS)
 
@@ -140,7 +169,7 @@ xcodebuild -scheme cuckoo-metal -configuration Release -destination 'platform=ma
 
 - `apple_metal/`: автономный Swift-пакет (библиотека `Cuckoo4BMetal`, утилита `cuckoo-metal` и тесты Metal-ядер без весов) для iOS 17+ и macOS 14+.
 - `article/`: основная релизная статья ([RU](article/ARTICLE_RU.md), [EN](article/ARTICLE_EN.md)).
-- `include/`: чистый заголовок C11 для встраивания (`cuckoo_api.h`).
+- `include/` и `python/`: замороженные заголовки C11 (`include/sph/*.h`), заголовок процессорного движка (`cuckoo_api.h`) и обёртка Python без внешних библиотек (`python/cuckoo_engine.py`).
 - `src/`: процессорный движок на C++17 без внешних зависимостей (`cuckoo_simd.hpp`, `cuckoo_model.hpp`, `cuckoo_api.cpp`).
 - `tests/` и `eval.py`: модульные тесты SIMD/ABI/MTP и скрипт воспроизведения 32К бенчмарков.
 - `examples/` и `configs/`: пример встраивания в Win32 C11 (`win32_c_embed_demo.c`, `run_fireapi_win11.bat`) и системный контракт.

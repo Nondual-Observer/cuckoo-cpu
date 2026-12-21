@@ -66,14 +66,43 @@ On AIME 2025, both models exhaust the 32K window on roughly a third of the exam,
 
 On AIME 2026, Cuckoo finishes more Olympiad chains inside the 32K ceiling at comparable token length; on a 30-problem exam, a gap of two problems lies inside single-run variance. Standard 4-bit GGUF 32K evaluation is currently in progress. Machine-readable certificates live in [`benchmarks/identical_grader_32k_audit.json`](benchmarks/identical_grader_32k_audit.json).
 
-## Weight Container
+## Weight Containers and Prebuilt Binary SDK
 
 | File | Role | Exact Size | SHA-256 |
 | :--- | :--- | ---: | :--- |
-| `qwen35-Cuckoo-cpu-mini.sph` | 4-bit/8-bit text-only weights + embedded MTP | 2.51 GB (2,506,083,968 bytes) | `ae1add5a6a8df5ce07343937bfefb6bfd68a16ba08ced883d3956f70c26e0240` |
+| `qwen35-4b-cuckoo-v4-q5q6.sph` | Unified v4 5-bit/6-bit weights + embedded MTP (Metal, CUDA, CPU) | 3.30 GB (3,300,123,584 bytes) | `5139e11f0359d9086cf50b86049c2fdca3200d2b401eb8f3867933c3facb09ea` |
+| `qwen35-Cuckoo-cpu-mini.sph` | Compact 4-bit/8-bit CPU & iOS weights + embedded MTP | 2.51 GB (2,506,083,968 bytes) | `ae1add5a6a8df5ce07343937bfefb6bfd68a16ba08ced883d3956f70c26e0240` |
 | `tokenizer.json` | Standard Qwen3.5-4B BPE vocabulary | 12.81 MB (12,807,982 bytes) | `5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42` |
+| cuckoo-engine-bin-macos-arm64-metal.tar.gz | Prebuilt macOS Apple Silicon binary SDK (Metal + NEON) | 1.22 MB (1,218,144 bytes) | `176a3002e3e075f685266c7f9b559d5900d337b3df22b239378ef6cb25021fcb` |
+| cuckoo-engine-bin-linux-x86_64-cuda.tar.gz | Prebuilt Linux x86_64 binary SDK (NVIDIA CUDA + AVX2) | 8.35 MB (8,352,848 bytes) | `b34fdcbc53b25b6acc68acb7db515315c5f1f805ca9a46f73bb2d6982b62d486` |
+| cuckoo-engine-bin-linux-x86_64-cpu.tar.gz | Prebuilt Linux x86_64 binary SDK (Pure CPU AVX2) | 1.17 MB (1,171,423 bytes) | `aee308041b9266fab2791509e2771a25002aa7713bdfe4b12f62111c831c6127` |
 
 ## Build and Quickstart
+
+### Prebuilt Unified Binary SDK (Apple Metal, NVIDIA CUDA, CPU, and Python)
+
+```bash
+# 1. Download unified v4 weights, tokenizer, and prebuilt binary bundle
+huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU \
+  qwen35-4b-cuckoo-v4-q5q6.sph tokenizer.json --local-dir ./weights
+
+tar -xzf cuckoo-engine-bin-macos-arm64-metal.tar.gz
+
+# 2. Run 32K thinking or instant direct mode via cuckoo_llm (auto-reads embedded passport)
+./cuckoo-engine-bin-macos-arm64-metal/bin/cuckoo_llm \
+  --model ./weights/qwen35-4b-cuckoo-v4-q5q6.sph \
+  --tokenizer ./weights/tokenizer.json \
+  --backend auto --mtp on \
+  --prompt "Find all positive integers n such that n^2 + 19n + 92 is a square."
+
+# 3. Zero-dependency Python ctypes SDK (python/cuckoo_engine.py)
+python3 -c '
+import sys; sys.path.insert(0, "python")
+from cuckoo_engine import CuckooModel
+with CuckooModel("./weights/qwen35-4b-cuckoo-v4-q5q6.sph", lib_path="./cuckoo-engine-bin-macos-arm64-metal/lib/libsph_shared.dylib") as m:
+    print("Arch:", m.arch_id, "| Passport max_new_tokens:", m.passport.max_new_tokens)
+'
+```
 
 ### Standalone C++17 / C11 CPU Engine (Windows 11, Linux, macOS)
 
@@ -140,7 +169,7 @@ See [apple_metal/README.md](apple_metal/README.md) for SwiftUI streaming integra
 
 - `apple_metal/`: standalone Swift Package (`Cuckoo4BMetal` library, `cuckoo-metal` CLI, and weight-free Metal GPU tests) for iOS 17+ and macOS 14+.
 - `article/`: main release article ([EN](article/ARTICLE_EN.md), [RU](article/ARTICLE_RU.md)).
-- `include/`: pure-C11 embeddable API header (`cuckoo_api.h`).
+- `include/` and `python/`: frozen C11 runtime headers (`include/sph/*.h`), standalone CPU header (`cuckoo_api.h`), and zero-dependency Python ctypes SDK (`python/cuckoo_engine.py`).
 - `src/`: standalone C++17 CPU engine (`cuckoo_simd.hpp`, `cuckoo_model.hpp`, `cuckoo_api.cpp`).
 - `tests/` and `eval.py`: SIMD/ABI/MTP unit tests and 32K JSONL benchmark harness.
 - `examples/` and `configs/`: Win32 C11 embedding demo (`win32_c_embed_demo.c`, `run_fireapi_win11.bat`) and pinned system prompt contract.
