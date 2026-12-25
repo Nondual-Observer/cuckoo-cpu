@@ -17,7 +17,7 @@ static int on_token_stream(const char *piece, size_t len, void *userdata) {
 }
 
 int main(int argc, char **argv) {
-    const char *model_path = (argc > 1) ? argv[1] : "qwen35-Cuckoo-cpu-mini.sph";
+    const char *model_path = (argc > 1) ? argv[1] : "qwen35-4b-cuckoo-v2-s63.sph";
     const char *tok_path   = (argc > 2) ? argv[2] : "configs/tokenizer.json";
 
     printf("[GameEmbed] Loading %s (SIMD=%s)...\n", model_path, cuckoo_simd_name());

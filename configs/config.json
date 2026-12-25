@@ -1,25 +1,40 @@
 {
-  "model_family": "qwen35-Cuckoo-cpu",
+  "model_family": "qwen35-dot-cuckoo",
   "base_model": "Qwen/Qwen3.5-4B",
   "modality": "text-only",
-  "format": "SPH4CPU",
+  "format": "SPH4F64",
   "format_version": 4,
   "model": {
-    "name": "qwen35-Cuckoo-cpu-mini",
-    "file": "qwen35-Cuckoo-cpu-mini.sph",
-    "quantization": "q4_lut16_g64 (body & tied embeddings) + q8_0_g64 (attention/linear-attn output projections) + embedded native MTP draft head",
-    "size_gib": 2.334,
-    "tensors": 373,
+    "name": "qwen35-4b-cuckoo-v2-s63",
+    "file": "qwen35-4b-cuckoo-v2-s63.sph",
+    "quantization": "data-free 4-bit spherical weights + 8-bit critical projections + FP32 GatedDeltaNet gates + embedded 15-tensor MTP draft",
+    "bytes": 2547443328,
+    "size_gb": 2.5474,
+    "sha256": "dc8230951837c5981d770c26979b28e0eac405d3d0ef04d7e0365d38b7d4d76e",
+    "tensors": 441,
     "has_mtp": true,
-    "recommended_use": "CPU-only Windows 11 / macOS / Linux embedding for C11 / Win32 / DirectX 12, JSON tool dispatch, and reasoning"
+    "data_free": true,
+    "runtime": "cuckoo-runtime v0.2.0",
+    "recommended_use": "NVIDIA CUDA 13.0, Apple Silicon Metal, and x86_64/ARM64 CPU inference with 262K 4-bit spherical KV cache and OpenAI tool calling"
   },
   "runtime_defaults": {
-    "threads": 4,
-    "max_context": 8192,
-    "low_priority": "optional (--low-priority / cuckoo_set_low_priority(eng, 1) for zero-jitter 60 FPS game loops)",
-    "kv_cache": "Q8_0 (8 full-attention layers only, ~17 KB/token)",
-    "recurrent_state": "FP32 (24 linear-attention layers, fixed ~53 MB, bit-exact MTP rollback)",
-    "no_think_sampling": { "enable_thinking": false, "temperature": 0.7, "top_p": 0.80, "top_k": 20, "presence_penalty": 0.6 },
-    "think_sampling":    { "enable_thinking": true,  "temperature": 0.6, "top_p": 0.95, "top_k": 20, "presence_penalty": 1.0, "max_think_tokens": 0 }
+    "max_context": 262144,
+    "kv_cache": "4-bit spherical KV cache (turbo, 3.09 GB at 262,144 tokens) or FP16 (8.59 GB)",
+    "recurrent_state": "FP32 (24 GatedDeltaNet linear-attention layers, fixed state + MTP rollback)",
+    "no_think_sampling": {
+      "enable_thinking": false,
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "presence_penalty": 0.6
+    },
+    "think_sampling": {
+      "enable_thinking": true,
+      "temperature": 0.75,
+      "top_p": 0.95,
+      "top_k": 20,
+      "presence_penalty": 0.75,
+      "max_think_tokens": 0
+    }
   }
 }

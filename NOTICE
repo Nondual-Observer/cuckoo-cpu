@@ -2,7 +2,7 @@ NOTICE
 ======
 
 This repository contains software (`qwen35-Cuckoo-cpu` / `Cuckoo4BMetal`) and documentation
-for running derivative 4-bit compressed weights (`qwen35-Cuckoo-cpu-mini.sph`) derived from
+for running derivative 4-bit compressed weights (`qwen35-4b-cuckoo-v2-s63.sph`) derived from
 `Qwen/Qwen3.5-4B` (Copyright Alibaba Cloud / Qwen Team), originally distributed under the
 Apache License, Version 2.0 (https://huggingface.co/Qwen/Qwen3.5-4B).
 

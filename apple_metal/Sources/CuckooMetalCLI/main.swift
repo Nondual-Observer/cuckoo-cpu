@@ -11,10 +11,10 @@ func printUsage() {
 
     Usage:
       cuckoo-metal --self-test
-      cuckoo-metal -m <path/to/qwen35-Cuckoo-cpu-mini.sph> -k <path/to/tokenizer.json> -p "<prompt>" [options]
+      cuckoo-metal -m <path/to/model.sph> -k <path/to/tokenizer.json> -p "<prompt>" [options]
 
     Options:
-      -m, --model <path>        Path to qwen35-Cuckoo-cpu-mini.sph (2.51 GB)
+      -m, --model <path>        Path to 4-bit .sph model container
       -k, --tokenizer <path>    Path to tokenizer.json
       -p, --prompt <text>       User prompt text
       -s, --system <text>       System prompt (default: helpful concise assistant)
@@ -83,7 +83,7 @@ while i < args.count {
 }
 
 guard !modelPath.isEmpty else {
-    fputs("Error: --model <path/to/qwen35-Cuckoo-cpu-mini.sph> is required (or pass --self-test).\n", stderr)
+    fputs("Error: --model <path/to/model.sph> is required (or pass --self-test).\n", stderr)
     exit(2)
 }
 

@@ -7,7 +7,7 @@ Copyright (c) 2026 Igor M. Zhuk (Nondual-Observer, ORCID: 0009-0003-1670-8388). 
 Swift/Metal packages, binary container specification (SPH4CPU / .sph), quantization and weight-space methods,
 CAT(0) hyperbolic block-indexing KV-cache and prefill algorithms, compiled binaries,
 benchmarks, documentation, and associated compressed/modified model weights (including
-qwen35-Cuckoo-cpu-mini.sph and any derivatives thereof).
+qwen35-4b-cuckoo-v2-s63.sph and any derivatives thereof).
 "Commercial Use" means any use of the Work, directly or indirectly, intended for or directed
 toward commercial advantage or monetary compensation, including without limitation:
 (a) distributing or embedding the Work in commercial or monetized video games, applications,

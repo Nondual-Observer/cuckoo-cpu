@@ -27,7 +27,7 @@ static void print_usage(const char *argv0) {
         "qwen35-Cuckoo-cpu (SIMD: %s)\n"
         "Usage: %s -m <model.sph> -k <tokenizer.json> [options]\n"
         "Options:\n"
-        "  -m <path>         Model .sph file (mini or nano)\n"
+        "  -m <path>         Model .sph file\n"
         "  -k <path>         Standard HuggingFace tokenizer.json\n"
         "  --mtp <path>      Optional separate MTP draft .sph file\n"
         "  -t <int>          CPU threads (default: 4)\n"

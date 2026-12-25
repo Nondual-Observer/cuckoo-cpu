@@ -1375,7 +1375,7 @@ public final class Cuckoo4BMetalEngine {
     public convenience init(directoryURL: URL) throws {
         let fm = FileManager.default
         let items = (try? fm.contentsOfDirectory(at: directoryURL, includingPropertiesForKeys: nil)) ?? []
-        let sph = items.first { $0.pathExtension == "sph" } ?? directoryURL.appendingPathComponent("qwen35-Cuckoo-cpu-mini.sph")
+        let sph = items.first { $0.pathExtension == "sph" } ?? directoryURL.appendingPathComponent("qwen35-4b-cuckoo-v2-s63.sph")
         let tok = directoryURL.appendingPathComponent("tokenizer.json")
         guard fm.fileExists(atPath: sph.path), fm.fileExists(atPath: tok.path) else {
             throw CuckooMetalError.missingFiles("Expected .sph and tokenizer.json in \(directoryURL.lastPathComponent)")

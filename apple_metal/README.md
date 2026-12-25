@@ -1,27 +1,27 @@
-# Cuckoo4BMetal (iOS 17+ & macOS 14+ Apple Metal GPU v3)
+# Cuckoo4BMetal (Legacy Apple Metal SwiftPM Package)
 
-Standalone Swift Package running the exact same 2.51 GB `qwen35-Cuckoo-cpu-mini.sph` container directly on Apple Metal GPUs across iPhone (8 GB+ RAM, A17 Pro / A18 / A19), iPad (M-series), and macOS Apple Silicon (M1 / M2 / M3 / M4).
+> **v0.2.0 Update:** The unified 2.55 GB `qwen35-4b-cuckoo-v2-s63.sph` (SPH4F64) container runs directly on Apple Metal GPUs (339.4 tok/s prefill, 62.4 tok/s MTP decode, and 262,144-token 4-bit spherical KV cache at 6.05 GB min VRAM) via [Cuckoo Runtime v0.2.0](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v0.2.0) (CLI, library, or HTTP server; see mac_metal_llm_report.json and live_4b_metal_pi12_report.json in benchmarks). This directory preserves the standalone `Cuckoo4BMetal` SwiftPM kernel source for archival reference.
 
 ## Architecture Highlights
 
 - **18 Custom Metal GPU v3 Kernels:** 128-byte coalesced Q4_LUT16 GEMV, hardware `simdgroup_matrix` Tensor-Core GEMM (M8/M16/M32/M64), fused SwiGLU + FWHT-64 rotation, and fused GQA FlashAttn256.
 - **Strict FP32 Gated DeltaNet Recurrence:** all 24 linear-attention layers keep their recurrent state in 32-bit floating point to prevent numerical drift over long multi-thousand-token conversations and documents.
 - **Pre-Allocated Slab-KV + Native Speculative Decoding:** bit-exact Multi-Token Prediction (MTP) + adaptive prompt-suffix lookup with lazy zero-matmul state rollback.
-- **Mobile Memory Discipline:** stream-loads `qwen35-Cuckoo-cpu-mini.sph` in bounded chunks with explicit `Memory.clearCache()` passes so peak allocation stays compact inside iOS Jetsam limits.
+- **Mobile Memory Discipline:** stream-loads `.sph` weights in bounded chunks with explicit `Memory.clearCache()` passes so peak allocation stays compact inside iOS Jetsam limits.
 
 ## Adding to an iOS / iPadOS / macOS App (Xcode SwiftPM)
 
 1. In Xcode, choose **File -> Add Package Dependencies...** and point to this repository's `apple_metal` package (or add it as a local Swift Package).
 2. Add the `Cuckoo4BMetal` library product to your iOS or macOS app target.
 3. For physical iPhone deployment (8 GB RAM devices such as iPhone 15 Pro / 16 Pro / 17 Pro), enable the **Increased Memory Limit** capability (`com.apple.developer.kernel.increased-memory-limit = true`) in your app's entitlements so iOS grants > 3.5 GB working headroom.
-4. Bundle or download `qwen35-Cuckoo-cpu-mini.sph` (2.51 GB) and `tokenizer.json` (12.8 MB) from [Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU).
+4. For the current 2.55 GB unified weights (`qwen35-4b-cuckoo-v2-s63.sph`, [Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU)), use [Cuckoo Runtime v0.2.0](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v0.2.0) (`libsph_shared.dylib`).
 
 ```swift
 import Foundation
 import Cuckoo4BMetal
 
 let engine = try Cuckoo4BMetalEngine(
-    sphURL: modelDir.appendingPathComponent("qwen35-Cuckoo-cpu-mini.sph"),
+    sphURL: modelDir.appendingPathComponent("model.sph"),
     tokenizerURL: modelDir.appendingPathComponent("tokenizer.json")
 )
 
@@ -40,21 +40,11 @@ let result = engine.generate(prompt: "Explain why 4-bit rotation reduces outlier
 print(result.finalText)
 ```
 
-## Verified Apple Metal GPU v3 Measurements
+## Current Apple Metal GPU Measurements (Cuckoo Runtime v0.2.0)
 
-Measured on Apple M1 Max (macOS arm64, 0 MB swap growth) with the exact same 2.51 GB `qwen35-Cuckoo-cpu-mini.sph` container (`benchmarks/apple_metal_gpu_verified.json`), plus clean arm64 cross-compilation against the iOS 17+ SDK (`iPhoneOS`):
+Verified measurements for `qwen35-4b-cuckoo-v2-s63.sph` (2.55 GB) on Apple M1 Max Metal live in [`../benchmarks/mac_metal_llm_report.json`](../benchmarks/mac_metal_llm_report.json) (339.4 tok/s prefill, 53.0 tok/s base decode, 62.4 tok/s MTP K=1 decode) and [`../benchmarks/live_4b_metal_pi12_report.json`](../benchmarks/live_4b_metal_pi12_report.json) (12/12 Pi scenarios up to 262,144 tokens, 6.05 GB min VRAM).
 
-| Workload | Prefill, tok/s ↑ | Decode, tok/s ↑ | Peak Metal Memory, GB ↓ |
-| :--- | :---: | :---: | :---: |
-| C11 Code (no-think, 1-tok) | 118.2 | 25.8 | 2.66 |
-| C11 Code (no-think, MTP 60.4%) | 280.7 | 30.5 | 2.58 |
-| Math Reasoning (think, MTP 78.2%) | 310.8 | 37.3 | 2.60 |
-| 1,227-Token NIAH (PASS) | 491.0 | 28.4 | 2.78 |
-| 4,567-Token NIAH (PASS) | 461.8 | 29.1 | 2.90 |
-
-*Weight-free GPU kernel tests (`cuckoo-metal --self-test` and XCTest) pass all 6 kernel groups (DeltaNet FP32 max error 5.24e-5, FlashAttn256 max error 1.85e-4, Q4 GEMV max error 2.27e-3) at 477 – 496 GB/s effective Q4 GEMV bandwidth.*
-
-## macOS Build, Weight-Free Kernel Tests, and CLI
+## macOS Build and Weight-Free Kernel Tests
 
 Requires full Xcode (mlx-swift compiles Metal shaders via Xcode's `metal` toolchain):
 
@@ -64,19 +54,13 @@ xcodebuild -scheme cuckoo-metal -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath /tmp/cuckoo_metal_dd build
 
-# 2. Run weight-free Metal GPU kernel unit tests (no 2.51 GB .sph required)
+# 2. Run weight-free Metal GPU kernel unit tests (no .sph weights required)
 /tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal --self-test
 
 # 3. Run full XCTest suite on Apple Silicon macOS
 xcodebuild -scheme Cuckoo4BMetal-Package -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath /tmp/cuckoo_metal_dd test
-
-# 4. Run inference on macOS Apple Silicon Metal GPU
-/tmp/cuckoo_metal_dd/Build/Products/Release/cuckoo-metal \
-  -m ../weights/qwen35-Cuckoo-cpu-mini.sph \
-  -k ../weights/tokenizer.json \
-  -n 256 -p "Write a lock-free ring buffer in C11."
 ```
 
 ## License

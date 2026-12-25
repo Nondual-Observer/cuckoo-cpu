@@ -226,7 +226,7 @@ def suite_jsonl(args: argparse.Namespace) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Reproducible Evaluation Suite for Cuckoo CPU (Qwen3.5-4B)")
     ap.add_argument("--bin", type=Path, default=Path("./build/cuckoo"), help="Path to compiled cuckoo binary")
-    ap.add_argument("--sph", type=Path, required=True, help="Path to qwen35-Cuckoo-cpu-mini.sph")
+    ap.add_argument("--sph", type=Path, required=True, help="Path to qwen35-4b-cuckoo-v2-s63.sph")
     ap.add_argument("--tokenizer", type=Path, required=True, help="Path to tokenizer.json")
     ap.add_argument("--threads", type=int, default=max(1, min(8, os.cpu_count() or 4)))
     ap.add_argument("--suite", choices=["speed_cpu", "niah_32k", "jsonl"], default="speed_cpu")

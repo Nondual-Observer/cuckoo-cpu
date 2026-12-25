@@ -18,7 +18,7 @@
  *   `cuckoo_last_error(NULL)` uses thread-local storage and is thread-safe.
  *
  * Typical C11 game loop integration:
- *   CuckooEngine *eng = cuckoo_load("qwen35-Cuckoo-cpu-mini.sph",
+ *   CuckooEngine *eng = cuckoo_load("qwen35-4b-cuckoo-v2-s63.sph",
  *                                   "tokenizer.json", 4, 8192);
  *   cuckoo_set_system_prompt(eng, "You are an embedded game assistant...");
  *   cuckoo_generate(eng, "Spawn guard at (12, 0, -4)", 0, &params, my_cb, ud, NULL, 0, NULL);
