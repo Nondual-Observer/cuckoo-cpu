@@ -14,8 +14,10 @@
     "tensors": 441,
     "has_mtp": true,
     "data_free": true,
-    "runtime": "cuckoo-runtime v0.2.0",
-    "recommended_use": "NVIDIA CUDA 13.0, Apple Silicon Metal, and x86_64/ARM64 CPU inference with 262K 4-bit spherical KV cache and OpenAI tool calling"
+    "runtime": "cuckoo-runtime v0.2.3",
+    "recommended_use": "NVIDIA CUDA 13.0, Apple Silicon Metal, and x86_64/ARM64 CPU inference with 262K 4-bit spherical KV cache and OpenAI tool calling",
+    "scheme_tag": "Cuckoo 4-8-4 (4.7 bpw)",
+    "bpw_total": 4.71
   },
   "runtime_defaults": {
     "max_context": 262144,
@@ -36,5 +38,16 @@
       "presence_penalty": 0.75,
       "max_think_tokens": 0
     }
+  },
+  "quantization_passport": {
+    "standard": "STD-NAME-01 v1.0",
+    "scheme_tag": "Cuckoo 4-8-4 (4.7 bpw)",
+    "base_bits": "4",
+    "critical_bits": "8",
+    "head_embed_bits": "4",
+    "bpw_total": 4.71,
+    "bpw_display": 4.7,
+    "kv_cache_bits": "4-bit spherical (3.09 GB @ 262,144 tokens)",
+    "legacy_filename_preserved": true
   }
 }

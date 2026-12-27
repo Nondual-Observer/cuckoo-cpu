@@ -1,8 +1,8 @@
-# Cuckoo on Qwen3.5-4B: 2.55 GB Spherical 4-Bit Engine for CUDA, Metal, and CPU
+# Cuckoo 4-8-4 (4.7 bpw) on Qwen3.5-4B: 2.55 GB Spherical Engine for CUDA, Metal, and CPU
 
 **Author:** Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388))  
-**Release Date:** December 25, 2026  
-**Russian version:** [ARTICLE_RU.md](ARTICLE_RU.md) · **Repositories:** [Cuckoo Runtime v0.2.0](https://github.com/Nondual-Observer/cuckoo-runtime) · [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU) · [GitHub](https://github.com/Nondual-Observer/cuckoo-cpu)  
+**Release Date:** December 27, 2026  
+**Russian version:** [ARTICLE_RU.md](ARTICLE_RU.md) · **Repositories:** [Cuckoo Runtime v0.2.3](https://github.com/Nondual-Observer/cuckoo-runtime) · [Hugging Face](https://huggingface.co/Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU) · [GitHub](https://github.com/Nondual-Observer/cuckoo-cpu)  
 **Theory (DOT):** [Part I: 2612.00140v1](https://hexagonmath.org/2612.00140v1) · [Part II: 2612.00141v1](https://hexagonmath.org/2612.00141v1) · [DOI: 10.5281/zenodo.23481643](https://doi.org/10.5281/zenodo.23481643)  
 **License:** Cuckoo Non-Commercial Research License v1.0 ([LICENSE](../LICENSE)). **No patent license is granted for commercial use.**  
 **Patent Pending (FIPS, RU):** No. 2026137954, No. 2026137952, No. 2026138012, No. 2026138010, No. 2026138007, No. 2026138397.
@@ -13,12 +13,12 @@
 
 The hybrid Qwen3.5-4B architecture combines 24 GatedDeltaNet linear-attention layers, 8 full-attention layers, and an integrated multi-token prediction (MTP) draft module. The unquantized 16-bit checkpoint occupies 9.32 GB on disk, exceeds 12 GB host RAM during CPU inference, and runs into VRAM limits quickly at long context lengths. Standard uniform 4-bit quantization shrinks disk size, but coordinate outliers distort next-token probability distributions and increase premature truncation or stalled reasoning chains.
 
-The goal of this release is to pack Qwen3.5-4B into a single 2.55 GB spherical 4-bit container with zero external calibration texts and zero fine-tuning, match 16-bit reasoning fidelity, and run natively across NVIDIA CUDA, Apple Silicon Metal, and x86_64/ARM64 CPUs under Cuckoo Runtime v0.2.0.
+The goal of this release is to pack Qwen3.5-4B into a single 2.55 GB spherical container using the Cuckoo 4-8-4 scheme at 4.71 bpw total with zero external calibration texts and zero fine-tuning, match 16-bit reasoning fidelity, and run natively across NVIDIA CUDA, Apple Silicon Metal, and x86_64/ARM64 CPUs under Cuckoo Runtime v0.2.3 (snapshot `6ccfdc6`), shipping C11 ABI v1.7 with 213 exported symbols.
 
 All evaluations are organized across three comparison baselines:
 - **16-bit:** original unquantized Qwen/Qwen3.5-4B weights (9.32 GB BF16) from public 32K reference traces and PyTorch BF16 on ARM64 CPU;
 - **4-bit:** standard 4-bit Q4_K_M weights (2.74 – 3.01 GB without embedded draft head) for disk footprint and pure-CPU RAM comparison;
-- **Cuckoo:** unified 2.55 GB 4-bit container `qwen35-4b-cuckoo-v2-s63.sph` with an embedded 15-tensor MTP draft module and 4-bit spherical KV cache.
+- **Cuckoo 4-8-4 (4.7 bpw):** unified 2.55 GB container `qwen35-4b-cuckoo-v2-s63.sph` (4.71 bpw total) with an embedded 15-tensor MTP draft module and 4-bit spherical KV cache.
 
 ---
 
@@ -34,7 +34,7 @@ The container `qwen35-4b-cuckoo-v2-s63.sph` is built without external calibratio
 3. **Embedded 15-tensor MTP draft module.** Multi-token speculative drafting resides inside the same 2.55 GB container, accelerating single-stream GPU decode while keeping greedy token output bit-exact.
 4. **4-bit spherical KV cache and loop control.** Positional rotary channels in keys are handled separately from semantic channels, keeping 262,144-token context within a 3.09 GB 4-bit KV cache while built-in loop guarding prevents repetitive stalls without distorting logits.
 
-Across the 56 multilingual prompts of c4_beacon56 (15,815 tokens), Kullback-Leibler divergence (KLD) against 16-bit BF16 measures 0.0274 with 95.7% Top-1 token agreement and a 0.9993 perplexity ratio (the -0.07% offset lies within numerical noise; `benchmarks/c4_beacon56_v2_s63_verified.json`). In deterministic verification checks, default Cuckoo Runtime kernels match strict FP32 inside the container on all 128/128 positions on Tesla T4, while MTP and CPU paths match the base Metal path 128/128 on Apple M1 Max.
+Across the 56 multilingual prompts of c4_beacon56 (15,815 tokens), Kullback-Leibler divergence (KLD) against 16-bit BF16 measures 0.0274 with 95.7% Top-1 token agreement and a 0.9993 perplexity ratio (the -0.07% offset lies within numerical noise; `benchmarks/c4_beacon56_v2_s63_verified.json`). In deterministic v0.2.3 verification checks on Tesla T4, single-step auto1sl, MTP K=1 to K=3, and 4,195-token DeltaNet WY prefill all match strict FP32 inside the container across all 128/128 positions (`benchmarks/t4_v023_roofline_report.json`).
 
 ---
 
@@ -46,11 +46,11 @@ On an 8-core ARM64 CPU without GPU, Cuckoo lowers peak process memory from 12.05
 
 *On the same 8-core ARM64 host without GPU, Cuckoo lowers peak process RAM 4.1x vs. 16-bit and 2.1x vs. 4-bit (`benchmarks/arm64_cpu_v2_s63_verified.json`).*
 
-On GPU targets, on-the-fly packed 4-bit execution with CUDA Graphs raises single-step decode on Tesla T4 from 15.9 tok/s (strict FP32) to 41.3 tok/s and to 49.5 tok/s with embedded MTP K=1 (with 512-token prefill reaching 913.5 tok/s). On Apple M1 Max Metal, prefill hits 339.4 tok/s while decode scales from 53.0 to 62.4 tok/s with MTP, peaking at 64.7 tok/s in short CLI runs.
+Under Cuckoo Runtime v0.2.3 (`6ccfdc6`), CUDA Roofline Recovery strips cuBLAS from hot loops with 0 B register spills and lifts Tesla T4 single-step decode from 17.87 tok/s (strict FP32) to 58.29 tok/s (148.6 GB/s effective bandwidth), outpacing `llama.cpp Q4_K_M` (55.50 tok/s, 2.73 GB) without speculation. Enabling embedded MTP raises Tesla T4 decode to 83.94 tok/s at K=1 and 91.56 tok/s at K=2 (233.5 GB/s effective), while 475-token prefill reaches 1,296.7 tok/s and 4,195-token WY prefill hits 1,053.9 tok/s (2.50x faster). On Apple M1 Max Metal, decode reaches 59.4 tok/s on prose (K=1) and 64.0 tok/s on code (K=2, 163.2 GB/s effective), with 430.8 tok/s 512-token prefill and 181.1 tok/s 16K prefill. On 8-core ARM64 CPU (0% GPU), decode accelerates from 10.48 tok/s (strict) to 24.08 tok/s at K=0 and 29.10 tok/s at K=2 (74.2 GB/s effective) with 150.8 tok/s prefill.
 
-![Cuckoo GPU Decode Speed](../cards/03_speed_gpu_en.png)
+![Cuckoo GPU and CPU Decode Speed](../cards/03_speed_gpu_en.png)
 
-*Activating the embedded MTP draft module raises GPU decode throughput to 49.5 tok/s on Tesla T4 and 62.4 tok/s on Apple M1 Max with 128/128 exact parity against strict FP32 on T4 and base Metal execution (`benchmarks/t4_5model_turbo_report.json`, `benchmarks/mac_metal_llm_report.json`).*
+*Cuckoo Runtime v0.2.3 decode throughput across NVIDIA Tesla T4 (58.29 -> 91.56 tok/s), Apple M1 Max Metal (55.1 -> 64.0 tok/s on code), and ARM64 CPU 8T (24.08 -> 29.10 tok/s) with 128/128 bit-exact T4 parity against strict FP32 (`benchmarks/t4_v023_roofline_report.json`, `benchmarks/mac_v023_metal_cpu_report.json`).*
 
 | Workload and Context | Backend | KV Cache, GB | Min. Memory / VRAM, GB | Result |
 | :--- | :--- | ---: | ---: | :--- |
