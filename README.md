@@ -76,9 +76,9 @@ On AIME 2026 at 80K, only a single task hits the limit (3.3% healthy cut, zero l
 | :--- | :--- | ---: | :--- |
 | `qwen35-4b-cuckoo-v2-s63.sph` | Unified Cuckoo 4-8-4 (4.71 bpw) container + 15-tensor MTP (CUDA, Metal, CPU) | 2.55 GB (2,547,443,328 B) | `dc8230951837c5981d770c26979b28e0eac405d3d0ef04d7e0365d38b7d4d76e` |
 | `tokenizer.json` | Standard Qwen3.5-4B BPE vocabulary | 12.81 MB (12,807,982 B) | `5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42` |
-| [cuckoo-engine-bin-linux-x86_64-cuda.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cuda.tar.gz) | Prebuilt Linux x86_64 SDK, CUDA 13.0 static (T4, A100, L4, H100) | 33.09 MB (33,091,219 B) | `ff58e1546edfa3caf9c5599f3046673142eeca9ff9d5a326a7296403d05a10fb` |
+| [cuckoo-engine-bin-linux-x86_64-cuda.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cuda.tar.gz) | Prebuilt Linux x86_64 SDK, CUDA 13.0 static (T4, A100, L4, H100) | 33.00 MB (32,997,376 B) | `2220fb050e466f4ebfc1214799458daa9bd6b4a80b94d1af9d469e744f17c416` |
 | [cuckoo-engine-bin-macos-arm64-metal.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-macos-arm64-metal.tar.gz) | Prebuilt macOS arm64 SDK, Apple Metal & NEON CPU | 1.62 MB (1,615,090 B) | `5cfd204e72467f1a56599830b8bb758d53396dd0e04da5797a17b9f1b1df5400` |
-| [cuckoo-engine-bin-linux-x86_64-cpu.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cpu.tar.gz) | Prebuilt Linux x86_64 CPU SDK (AVX-512 VNNI, AVX2, scalar fallback) | 1.56 MB (1,555,174 B) | `219daf3da5f44d9e38ea21aa5b32717ea51c15d3e05191677ba797feb3582c7d` |
+| [cuckoo-engine-bin-linux-x86_64-cpu.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cpu.tar.gz) | Prebuilt Linux x86_64 CPU SDK (AVX-512 VNNI, AVX2, scalar fallback) | 1.46 MB (1,464,237 B) | `0e974ac60074b827dae73b6e7e0115cc5221338a75bab0af5b44dcb20c2757bb` |
 
 ## Quickstart (CLI, Python, and OpenAI HTTP Server)
 
