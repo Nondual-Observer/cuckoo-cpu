@@ -1,8 +1,10 @@
+> **Unified successor:** **[Cuckoo Engine v3.0.0 (libsph)](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v3.0.0)** runs all legacy v1/v2/v3/v4 LLM and ASR `.sph` containers natively without reconversion across Linux CUDA 12.4, macOS Apple Metal, Linux CPU, and Windows x64. See the [migration guide](https://github.com/Nondual-Observer/cuckoo-runtime/blob/main/docs/MIGRATION_V1_V2_TO_V3.md).
+
 # Cuckoo 4-8-4 (4.7 bpw) on Qwen3.5-4B (2.55 GB Container for CUDA, Metal, and CPU)
 
-[![Release](https://img.shields.io/badge/Model-v2.1.0-brightgreen.svg)](https://github.com/Nondual-Observer/cuckoo-cpu) [![Cuckoo Runtime](https://img.shields.io/badge/Runtime-v0.2.3-blue.svg)](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v0.2.3) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Model-v2.1.0-brightgreen.svg)](https://github.com/Nondual-Observer/cuckoo-cpu) [![Cuckoo Runtime](https://img.shields.io/badge/Runtime-v3.0.0-blue.svg)](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v3.0.0) [![License](https://img.shields.io/badge/License-Non--Commercial%20Research%20v1.0-orange.svg)](LICENSE)
 
-**[Русский README](README_RU.md)** · **[Release Article (EN)](article/ARTICLE_EN.md)** · **[Статья (RU)](article/ARTICLE_RU.md)** · **[Cuckoo Runtime v0.2.3](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v0.2.3)** · **[Cuckoo Collection](https://huggingface.co/collections/Nondual-Observer/dot-cuckoo-data-free-4-bit-models-6b1d06c171bfb89b06c3bdc4)**
+**[Русский README](README_RU.md)** · **[Release Article (EN)](article/ARTICLE_EN.md)** · **[Статья (RU)](article/ARTICLE_RU.md)** · **[Cuckoo Engine v3.0.0](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v3.0.0)** · **[Cuckoo Collection](https://huggingface.co/collections/Nondual-Observer/dot-cuckoo-data-free-4-bit-models-6b1d06c171bfb89b06c3bdc4)**
 
 > **Author:** Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388)) · **Base model:** [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) (Apache-2.0)  
 > **Inference Runtime (CUDA, Metal, CPU):** [Nondual-Observer/cuckoo-runtime](https://github.com/Nondual-Observer/cuckoo-runtime) · **Weights:** `qwen35-4b-cuckoo-v2-s63.sph` + `tokenizer.json`  
@@ -10,7 +12,7 @@
 > **License:** Cuckoo Non-Commercial Research License v1.0 ([LICENSE](LICENSE)). **No patent license is granted for commercial use.**  
 > **Patent Pending (FIPS, RU):** No. 2026137954, No. 2026137952, No. 2026138012, No. 2026138010, No. 2026138007, No. 2026138397.
 
-This release packages the hybrid reasoning model Qwen3.5-4B into a single 2.55 GB spherical container (`qwen35-4b-cuckoo-v2-s63.sph`, scheme Cuckoo 4-8-4 at 4.71 bpw total) built with zero external calibration corpora and zero fine-tuning. The file bundles 4-bit spherical base weights, 8-bit critical projections, 4-bit embeddings/head, FP32 recurrent gates, an embedded 15-tensor Multi-Token Prediction (MTP) draft module, and 4-bit spherical KV cache support up to 262,144 tokens under [Cuckoo Runtime v0.2.3](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v0.2.3) (frozen snapshot `6ccfdc6`, C11 ABI v1.7, 213 symbols) across NVIDIA CUDA, Apple Silicon Metal, and x86_64/ARM64 CPUs. Architecture, methodology, and limitations are covered in the [release article](article/ARTICLE_EN.md).
+This release packages the hybrid reasoning model Qwen3.5-4B into a single 2.55 GB spherical container (`qwen35-4b-cuckoo-v2-s63.sph`, scheme Cuckoo 4-8-4 at 4.71 bpw total) built with zero external calibration corpora and zero fine-tuning. The file bundles 4-bit spherical base weights, 8-bit critical projections, 4-bit embeddings/head, FP32 recurrent gates, an embedded 15-tensor Multi-Token Prediction (MTP) draft module, and 4-bit spherical KV cache support up to 262,144 tokens under [Cuckoo Engine v3.0.0](https://github.com/Nondual-Observer/cuckoo-runtime/releases/tag/v3.0.0) (frozen snapshot `6ccfdc6`, C11 ABI v1.7, 213 symbols) across NVIDIA CUDA, Apple Silicon Metal, and x86_64/ARM64 CPUs. Architecture, methodology, and limitations are covered in the [release article](article/ARTICLE_EN.md).
 
 ![Qwen3.5-4B Cuckoo Model Specifications](cards/01_specs_en.png)
 
@@ -76,18 +78,22 @@ On AIME 2026 at 80K, only a single task hits the limit (3.3% healthy cut, zero l
 | :--- | :--- | ---: | :--- |
 | `qwen35-4b-cuckoo-v2-s63.sph` | Unified Cuckoo 4-8-4 (4.71 bpw) container + 15-tensor MTP (CUDA, Metal, CPU) | 2.55 GB (2,547,443,328 B) | `dc8230951837c5981d770c26979b28e0eac405d3d0ef04d7e0365d38b7d4d76e` |
 | `tokenizer.json` | Standard Qwen3.5-4B BPE vocabulary | 12.81 MB (12,807,982 B) | `5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42` |
-| [cuckoo-engine-bin-linux-x86_64-cuda.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cuda.tar.gz) | Prebuilt Linux x86_64 SDK, CUDA 13.0 static (T4, A100, L4, H100) | 33.00 MB (32,997,376 B) | `2220fb050e466f4ebfc1214799458daa9bd6b4a80b94d1af9d469e744f17c416` |
-| [cuckoo-engine-bin-macos-arm64-metal.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-macos-arm64-metal.tar.gz) | Prebuilt macOS arm64 SDK, Apple Metal & NEON CPU | 1.62 MB (1,615,090 B) | `5cfd204e72467f1a56599830b8bb758d53396dd0e04da5797a17b9f1b1df5400` |
-| [cuckoo-engine-bin-linux-x86_64-cpu.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-linux-x86_64-cpu.tar.gz) | Prebuilt Linux x86_64 CPU SDK (AVX-512 VNNI, AVX2, scalar fallback) | 1.46 MB (1,464,237 B) | `0e974ac60074b827dae73b6e7e0115cc5221338a75bab0af5b44dcb20c2757bb` |
+| [cuckoo-engine-bin-linux-x86_64-cuda.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-linux-x86_64-cuda.tar.gz) | Cuckoo Engine v3.0.0 Linux x86-64 CUDA 12.4 static (sm_75 – sm_90, glibc 2.35) | 35.74 MB (35,743,054 B) | `42d12995ab98c6ebf3b78e02f247dda2386c6881ca440717ee227ea8eb740c47` |
+| [cuckoo-engine-bin-macos-arm64-metal.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-macos-arm64-metal.tar.gz) | Cuckoo Engine v3.0.0 macOS arm64 Apple Metal (M1 – M4) + NEON CPU | 2.02 MB (2,024,167 B) | `ecfb2774e95eaca3aab43766aff48bb1925e96308e28fee505344bae8c9cefeb` |
+| [cuckoo-engine-bin-linux-x86_64-cpu.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-linux-x86_64-cpu.tar.gz) | Cuckoo Engine v3.0.0 Linux x86-64 CPU (glibc 2.35, AVX-512 / AVX2 / scalar) | 1.84 MB (1,838,786 B) | `7480b5479ee7aa64618ec50bc67885cad35d9745a4064e638d5003dc6c4830ec` |
+| [cuckoo-engine-bin-windows-x86_64.zip](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-windows-x86_64.zip) | Cuckoo Engine v3.0.0 Windows x64 MSVC 2022 CPU (AVX-512 / AVX2 / scalar) | 2.75 MB (2,745,953 B) | `239cc886d2ca1c31e8c40a4ab68e831ecfa5192d7b8fb2cdf597d470533828c9` |
 
 ## Quickstart (CLI, Python, and OpenAI HTTP Server)
 
 ```bash
-# 1. Download weights (2.55 GB), tokenizer, and Cuckoo Runtime v0.2.3
+# 1. Download weights (2.55 GB), tokenizer, and Cuckoo Engine v3.0.0
 huggingface-cli download Nondual-Observer/Qwen3.5-4B-DOT-Cuckoo-CPU \
   qwen35-4b-cuckoo-v2-s63.sph tokenizer.json --local-dir ./weights
 
-curl -fsSL -O https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v0.2.3/cuckoo-engine-bin-macos-arm64-metal.tar.gz
+| [cuckoo-engine-bin-linux-x86_64-cuda.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-linux-x86_64-cuda.tar.gz) | Cuckoo Engine v3.0.0 Linux x86-64 CUDA 12.4 static (sm_75 – sm_90, glibc 2.35) | 35.74 MB (35,743,054 B) | `42d12995ab98c6ebf3b78e02f247dda2386c6881ca440717ee227ea8eb740c47` |
+| [cuckoo-engine-bin-macos-arm64-metal.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-macos-arm64-metal.tar.gz) | Cuckoo Engine v3.0.0 macOS arm64 Apple Metal (M1 – M4) + NEON CPU | 2.02 MB (2,024,167 B) | `ecfb2774e95eaca3aab43766aff48bb1925e96308e28fee505344bae8c9cefeb` |
+| [cuckoo-engine-bin-linux-x86_64-cpu.tar.gz](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-linux-x86_64-cpu.tar.gz) | Cuckoo Engine v3.0.0 Linux x86-64 CPU (glibc 2.35, AVX-512 / AVX2 / scalar) | 1.84 MB (1,838,786 B) | `7480b5479ee7aa64618ec50bc67885cad35d9745a4064e638d5003dc6c4830ec` |
+| [cuckoo-engine-bin-windows-x86_64.zip](https://github.com/Nondual-Observer/cuckoo-runtime/releases/download/v3.0.0/cuckoo-engine-bin-windows-x86_64.zip) | Cuckoo Engine v3.0.0 Windows x64 MSVC 2022 CPU (AVX-512 / AVX2 / scalar) | 2.75 MB (2,745,953 B) | `239cc886d2ca1c31e8c40a4ab68e831ecfa5192d7b8fb2cdf597d470533828c9` |
 mkdir -p ./cuckoo_sdk && tar -xzf cuckoo-engine-bin-macos-arm64-metal.tar.gz --strip-components=1 -C ./cuckoo_sdk
 
 # 2. Direct CLI reasoning generation (turbo kernels and MTP active by default)
